@@ -1,0 +1,1405 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Máquina de Abrazos 🎀</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🧸</text></svg>" />
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      background: linear-gradient(160deg, #fff5f8 0%, #ffe6ef 52%, #ffdbe8 100%);
+      font-family: 'Quicksand', 'Nunito', system-ui, -apple-system, sans-serif;
+      color: #6e4553;
+    }
+
+    #bg-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .app {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 18px 16px 24px;
+      gap: 14px;
+    }
+
+    .header {
+      text-align: center;
+    }
+
+    .header h1 {
+      font-size: 23px;
+      font-weight: 700;
+      color: #a64666;
+      letter-spacing: 0.3px;
+      text-shadow: 0 2px 0 rgba(255, 255, 255, 0.85);
+    }
+
+    .counter-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 8px;
+      background: rgba(255, 255, 255, 0.9);
+      border: 1.8px solid rgba(255, 165, 193, 0.8);
+      color: #b05172;
+      font-size: 12.5px;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      padding: 6px 16px;
+      border-radius: 999px;
+      box-shadow: 0 4px 12px rgba(214, 118, 149, 0.16);
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+
+    .counter-pill:active {
+      transform: scale(0.95);
+    }
+
+    .machine-wrap {
+      position: relative;
+      width: 260px;
+      height: 360px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transform-origin: center bottom;
+    }
+
+    .machine-wrap.shaking {
+      animation: shakeMachine 0.42s ease-in-out infinite;
+    }
+
+    @keyframes shakeMachine {
+      0% { transform: translate(0, 0) rotate(0deg); }
+      20% { transform: translate(-4px, -2px) rotate(-1.6deg); }
+      40% { transform: translate(4px, 1px) rotate(1.6deg); }
+      60% { transform: translate(-3px, 2px) rotate(-1.1deg); }
+      80% { transform: translate(3px, -1px) rotate(1.1deg); }
+      100% { transform: translate(0, 0) rotate(0deg); }
+    }
+
+    #machine-canvas {
+      width: 260px;
+      height: 360px;
+      display: block;
+    }
+
+    #spin-btn {
+      background: linear-gradient(180deg, #ff9ebb 0%, #ff6f99 100%);
+      border: 3px solid #fff;
+      color: #fff;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      padding: 13px 36px;
+      border-radius: 999px;
+      cursor: pointer;
+      box-shadow:
+        0 8px 20px rgba(230, 102, 142, 0.35),
+        0 3px 0 #d94f7a;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, opacity 0.2s ease;
+    }
+
+    #spin-btn:active {
+      transform: translateY(2px) scale(0.97);
+      box-shadow:
+        0 4px 10px rgba(230, 102, 142, 0.3),
+        0 1px 0 #d94f7a;
+    }
+
+    #spin-btn:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .hint-small {
+      font-size: 12px;
+      color: rgba(166, 70, 102, 0.68);
+      text-align: center;
+    }
+
+    /* ============ OVERLAY DE PREMIO ============ */
+    #prize-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(94, 46, 65, 0.42);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.35s ease;
+      z-index: 30;
+    }
+
+    #prize-overlay.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .prize-stage {
+      position: relative;
+      width: 100%;
+      max-width: 350px;
+      min-height: 320px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #tap-prompt {
+      margin-top: 8px;
+      background: rgba(255, 255, 255, 0.92);
+      border: 1.5px solid #f7c7d6;
+      color: #a64666;
+      font-size: 13.5px;
+      font-weight: 700;
+      padding: 8px 18px;
+      border-radius: 999px;
+      box-shadow: 0 6px 16px rgba(120, 52, 76, 0.16);
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      animation: pulseTap 1.6s ease-in-out infinite;
+    }
+
+    @keyframes pulseTap {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+    }
+
+    .prize-stage.opened #tap-prompt {
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(0.8);
+    }
+
+    #plush-canvas {
+      position: relative;
+      z-index: 5;
+      width: 220px;
+      height: 210px;
+      cursor: pointer;
+      filter: drop-shadow(0 12px 18px rgba(130, 62, 86, 0.26));
+      animation: wiggleWait 1.5s ease-in-out infinite;
+      transition:
+        transform 0.52s cubic-bezier(0.34, 1.56, 0.64, 1),
+        width 0.52s cubic-bezier(0.34, 1.56, 0.64, 1),
+        height 0.52s cubic-bezier(0.34, 1.56, 0.64, 1),
+        right 0.52s cubic-bezier(0.34, 1.56, 0.64, 1),
+        bottom 0.52s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes wiggleWait {
+      0%, 100% { transform: translateY(0px) rotate(0deg) scale(1); }
+      25% { transform: translateY(-8px) rotate(-3deg) scale(1.03); }
+      50% { transform: translateY(-2px) rotate(2.5deg) scale(1); }
+      75% { transform: translateY(-7px) rotate(-2deg) scale(1.03); }
+    }
+
+    .prize-stage.opened #plush-canvas {
+      position: absolute;
+      right: -14px;
+      bottom: -18px;
+      width: 96px;
+      height: 92px;
+      cursor: default;
+      animation: floatMini 2.6s ease-in-out infinite;
+      filter: drop-shadow(0 6px 10px rgba(130, 62, 86, 0.22));
+    }
+
+    @keyframes floatMini {
+      0%, 100% { transform: translateY(0px) rotate(4deg); }
+      50% { transform: translateY(-4px) rotate(7deg); }
+    }
+
+    .letter-card {
+      position: absolute;
+      z-index: 2;
+      width: 100%;
+      background: #fffaf5;
+      border: 2px solid #f7c7d6;
+      border-radius: 22px;
+      padding: 26px 24px 22px;
+      text-align: center;
+      box-shadow:
+        0 18px 36px rgba(120, 52, 76, 0.22),
+        inset 0 0 18px rgba(255, 224, 234, 0.45);
+      opacity: 0;
+      transform: scale(0.75) translateY(20px);
+      pointer-events: none;
+      transition:
+        opacity 0.42s ease,
+        transform 0.48s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .prize-stage.opened .letter-card {
+      position: relative;
+      opacity: 1;
+      transform: scale(1) translateY(0);
+      pointer-events: auto;
+    }
+
+    .washi-tape {
+      position: absolute;
+      top: -11px;
+      left: 50%;
+      transform: translateX(-50%) rotate(-2deg);
+      width: 86px;
+      height: 22px;
+      background: rgba(255, 182, 204, 0.85);
+      border-radius: 3px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+    }
+
+    .tags-row {
+      display: flex;
+      justify-content: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+
+    .prize-tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      color: #c2577c;
+      background: #ffe8ef;
+      padding: 4px 12px;
+      border-radius: 999px;
+    }
+
+    .prize-tag.mystery {
+      background: linear-gradient(90deg, #fff3c4, #ffe0f0);
+      color: #a86b1d;
+      border: 1px solid #f2cf7e;
+    }
+
+    .prize-tag.special {
+      background: linear-gradient(90deg, #ffd6dc, #ffb3c1);
+      color: #8f1d35;
+      border: 1px solid #e06377;
+    }
+
+    .prize-tag.repeat {
+      background: #f0e8ff;
+      color: #7c52b3;
+      border: 1px solid #d5c2f5;
+    }
+
+    .prize-title {
+      font-size: 19px;
+      font-weight: 700;
+      color: #8f3a58;
+      margin-bottom: 10px;
+    }
+
+    .prize-message {
+      font-family: 'Georgia', serif;
+      font-style: italic;
+      font-size: 15.5px;
+      line-height: 1.58;
+      color: #6b4351;
+      margin-bottom: 14px;
+      padding-right: 14px;
+    }
+
+    /* Botón de audio para Hello Kitty Especial */
+    #audio-btn {
+      display: none;
+      margin: 0 auto 16px;
+      background: linear-gradient(90deg, #ffe0ea, #fff0c2);
+      border: 1.8px solid #f5b8cb;
+      color: #9e3f5f;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 8px 18px;
+      border-radius: 999px;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(200, 100, 130, 0.16);
+      transition: transform 0.15s ease;
+    }
+
+    #audio-btn:active {
+      transform: scale(0.95);
+    }
+
+    .prize-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: flex-start;
+      padding-left: 4px;
+    }
+
+    .btn-secondary {
+      background: #ffeaf0;
+      border: 1.5px solid #f4b7ca;
+      color: #a64666;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 9px 18px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      background: linear-gradient(180deg, #ff9ebb 0%, #ff6f99 100%);
+      border: none;
+      color: #fff;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 9px 18px;
+      border-radius: 999px;
+      cursor: pointer;
+      box-shadow: 0 6px 14px rgba(230, 102, 142, 0.3);
+    }
+
+    /* ============ ÁLBUM / COLECCIÓN ============ */
+    #album-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(94, 46, 65, 0.45);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+      z-index: 40;
+    }
+
+    #album-overlay.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .album-modal {
+      width: 100%;
+      max-width: 400px;
+      max-height: 84vh;
+      background: #fff9fb;
+      border: 2.5px solid #f7c7d6;
+      border-radius: 26px;
+      padding: 20px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 20px 44px rgba(100, 42, 65, 0.28);
+    }
+
+    .album-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .album-header h2 {
+      font-size: 19px;
+      color: #9e3f5f;
+    }
+
+    .album-close {
+      background: #ffe8ef;
+      border: 1.5px solid #f4b7ca;
+      color: #a64666;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .album-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      overflow-y: auto;
+      padding: 4px 2px 6px;
+    }
+
+    .album-slot {
+      background: #fff;
+      border: 1.8px solid #f7d2de;
+      border-radius: 16px;
+      padding: 8px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 4px;
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+
+    .album-slot:active {
+      transform: scale(0.95);
+    }
+
+    .album-slot.locked {
+      background: #f5edf0;
+      border-color: #e4d4da;
+      cursor: default;
+      opacity: 0.75;
+    }
+
+    .album-slot.mystery-slot.locked {
+      background: linear-gradient(145deg, #fbf3ff, #fff5e6);
+      border-color: #e6ccef;
+    }
+
+    .album-slot canvas {
+      width: 64px;
+      height: 60px;
+    }
+
+    .slot-name {
+      font-size: 10px;
+      font-weight: 700;
+      color: #8f4760;
+      line-height: 1.2;
+    }
+
+    .slot-locked-icon {
+      width: 64px;
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      font-weight: 800;
+      color: #c2aab3;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="bg-canvas"></canvas>
+
+  <!-- Archivo de audio opcional para Hello Kitty Especial -->
+  <audio id="special-audio" src="audio_kitty.mp3" preload="auto"></audio>
+
+  <div class="app">
+    <div class="header">
+      <h1>Máquina de Abrazos 🎀</h1>
+      <button class="counter-pill" id="album-btn">📖 Colección: 0 / 15</button>
+    </div>
+
+    <div class="machine-wrap" id="machine-wrap">
+      <canvas id="machine-canvas"></canvas>
+    </div>
+
+    <button id="spin-btn">Girar ✨</button>
+    <div class="hint-small">Toca "Colección" arriba para ver tu álbum</div>
+  </div>
+
+  <!-- Overlay de Premio -->
+  <div id="prize-overlay">
+    <div class="prize-stage" id="prize-stage">
+      <canvas id="plush-canvas"></canvas>
+      <div id="tap-prompt">Toca al peluche para abrir tu notita 💌</div>
+
+      <div class="letter-card" id="letter-card">
+        <div class="washi-tape"></div>
+        <div class="tags-row">
+          <div class="prize-tag" id="prize-tag">Peluche</div>
+          <div class="prize-tag repeat" id="repeat-tag" style="display: none;">¡Repetido! 💕</div>
+        </div>
+        <div class="prize-title" id="prize-title">Hello Kitty</div>
+        <div class="prize-message" id="prize-message">Mensaje...</div>
+        <button id="audio-btn">▶ Escuchar notita de voz 🎵</button>
+        <div class="prize-actions">
+          <button class="btn-secondary" id="close-btn">Cerrar</button>
+          <button class="btn-primary" id="again-btn">Sacar otro ✨</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Overlay de Álbum / Colección -->
+  <div id="album-overlay">
+    <div class="album-modal">
+      <div class="album-header">
+        <h2>Tu Álbum 🎀</h2>
+        <button class="album-close" id="album-close">✕</button>
+      </div>
+      <div class="album-grid" id="album-grid"></div>
+    </div>
+  </div>
+
+  <script>
+    // ============================================================
+    // 1. COLECCIÓN DE 15 PREMIOS
+    // ============================================================
+    const prizes = [
+      {
+        id: 'kitty',
+        tag: 'Peluche',
+        title: 'Hello Kitty',
+        message: '"No tienes que ser fuerte todo el tiempo. Aquí estoy para ti cuando lo necesites, mi niña. 🎀"',
+        capsuleColor: '#ff9ebb'
+      },
+      {
+        id: 'bear',
+        tag: 'Peluche',
+        title: 'Osito',
+        message: '"Te quiero un mundo entero. Aunque haya kilómetros entre nosotros, siempre estás cerquita en mi mente. 🧸"',
+        capsuleColor: '#f7c59f'
+      },
+      {
+        id: 'star',
+        tag: 'Peluche',
+        title: 'Estrella dormilona',
+        message: '"Descansa, preciosa. No le des muchas vueltas a todo por hoy; mañana será un día más liviano. ✨"',
+        capsuleColor: '#ffe38c'
+      },
+      {
+        id: 'cloud',
+        tag: 'Peluche',
+        title: 'Nubecita esponjosa',
+        message: '"Respira hondo… estás haciendo lo mejor que puedes y eso ya es suficiente. Todo va a estar bien. ☁️"',
+        capsuleColor: '#bce4ff'
+      },
+      {
+        id: 'capy',
+        tag: 'Peluche',
+        title: 'Capibara',
+        message: '"Aquí me quedo contigo, tranquilito y en paz. Cero estrés, solo haciéndote compañía sin presiones. 🍊"',
+        capsuleColor: '#e8c29d'
+      },
+      {
+        id: 'cat_white',
+        tag: 'Peluche',
+        title: 'Mia',
+        message: '"Me encanta lo linda y especial que eres. Gracias por dejarme ser parte de tus días. 🐾"',
+        capsuleColor: '#ffd1dc'
+      },
+      {
+        id: 'cat_fluffy',
+        tag: 'Peluche',
+        title: 'Kira',
+        message: '"Cada vez que hablamos o nos reímos me alegras el día muchísimo. Te quiero ver sonreír. 💗"',
+        capsuleColor: '#e2d4f5'
+      },
+      {
+        id: 'cat_tabby',
+        tag: 'Peluche',
+        title: 'Argus',
+        message: '"Eres mi lugar seguro incluso a la distancia. Nunca dudes de lo mucho que vales para mí. 🌸"',
+        capsuleColor: '#d9bfa3'
+      },
+      {
+        id: 'mystery_gold',
+        tag: 'Misteriosa ✨',
+        mystery: true,
+        title: 'Cita',
+        message: '"Tú eliges la peli, serie o juego, y yo me encargo de acompañarte sin quejarnos de nada. 🎟️"',
+        capsuleColor: '#ffd97d'
+      },
+      {
+        id: 'mystery_star',
+        tag: 'Misteriosa 💌',
+        mystery: true,
+        title: 'Abrazo pendiente',
+        message: '"Guardado para el día que nos veamos. Sin límite de tiempo, para darte todo el cariño que nos debemos. 💌"',
+        capsuleColor: '#d7b8ff'
+      },
+      {
+        id: 'mystery_pink',
+        tag: 'Misteriosa ✨',
+        mystery: true,
+        title: 'Cualquier petición',
+        message: '"Vale por cualquier petición. Solo me dices y te lo cumpliré. ✨"',
+        capsuleColor: '#ffb3d1'
+      },
+      {
+        id: 'mystery_lavender',
+        tag: 'Misteriosa 🌙',
+        mystery: true,
+        title: 'Dormidita pendiente',
+        message: '"Vale por una dormidita pendiente, sin alarmas ni afán. 🌙"',
+        capsuleColor: '#c9b8ff'
+      },
+      {
+        id: 'mystery_sky',
+        tag: 'Misteriosa 🤍',
+        mystery: true,
+        title: 'Día de mimos',
+        message: '"Vale por un día donde yo te consienta todo lo que quieras: te escucho, te mimo y hacemos lo que tú digas. 🤍"',
+        capsuleColor: '#b3e0ff'
+      },
+      {
+        id: 'mystery_wine',
+        tag: 'Especial 🔥',
+        mystery: true,
+        special: true,
+        title: 'Coito pendiente',
+        message: '"Guardado para cuando estemos juntos... un coito pendiente sin afanes y rico. 🔥"',
+        capsuleColor: '#d94c66'
+      },
+      {
+        id: 'kitty_special',
+        tag: 'Especial 👑',
+        mystery: true,
+        special: true,
+        hasAudio: true,
+        title: 'Hello Kitty Especial',
+        message: '"Solo quería dejarte un pedacito extra de mí aquí guardado. Te quiero muchísimo, mi niña preciosa. 🎀💗"',
+        capsuleColor: '#ffd166'
+      }
+    ];
+
+    const STORAGE_KEY = 'gachapon_luu_collected_v2';
+    let collected = new Set();
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+      if (Array.isArray(saved)) collected = new Set(saved);
+    } catch (_) {}
+
+    function saveCollected() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify([...collected]));
+      } catch (_) {}
+    }
+
+    // Probabilidad 60% nuevo / 40% repetido
+    function rollPrize() {
+      const unowned = prizes.filter(p => !collected.has(p.id));
+      const owned = prizes.filter(p => collected.has(p.id));
+
+      if (unowned.length === 0) {
+        return { prize: prizes[Math.floor(Math.random() * prizes.length)], isRepeat: true };
+      }
+
+      const pickNew = owned.length === 0 || Math.random() < 0.60;
+
+      if (!pickNew) {
+        return { prize: owned[Math.floor(Math.random() * owned.length)], isRepeat: true };
+      }
+
+      const progress = collected.size / prizes.length;
+      const weights = unowned.map(p => {
+        if (p.special) {
+          if (progress < 0.35) return 0.25;
+          if (progress < 0.65) return 0.6;
+          return 1.2;
+        }
+        return 1.0;
+      });
+
+      const total = weights.reduce((a, b) => a + b, 0);
+      let r = Math.random() * total;
+      for (let i = 0; i < unowned.length; i++) {
+        r -= weights[i];
+        if (r <= 0) {
+          return { prize: unowned[i], isRepeat: false };
+        }
+      }
+      return { prize: unowned[0], isRepeat: false };
+    }
+
+    // ============================================================
+    // 2. FONDO ANIMADO
+    // ============================================================
+    const bgCanvas = document.getElementById('bg-canvas');
+    const bgCtx = bgCanvas.getContext('2d');
+    let bgW = 0, bgH = 0, bgTime = 0;
+    const bgItems = [];
+
+    function resizeBg() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      bgW = window.innerWidth;
+      bgH = window.innerHeight;
+      bgCanvas.width = bgW * dpr;
+      bgCanvas.height = bgH * dpr;
+      bgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      if (bgItems.length === 0) {
+        for (let i = 0; i < 20; i++) {
+          bgItems.push({
+            x: Math.random() * bgW,
+            y: Math.random() * bgH,
+            s: Math.random() * 8 + 6,
+            vy: -(Math.random() * 0.35 + 0.15),
+            a: Math.random() * 0.22 + 0.1,
+            p: Math.random() * Math.PI * 2,
+            isStar: Math.random() > 0.6
+          });
+        }
+      }
+    }
+    window.addEventListener('resize', resizeBg);
+    resizeBg();
+
+    function drawMiniHeart(ctx, x, y, s, color, alpha = 1) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.moveTo(0, s * 0.3);
+      ctx.bezierCurveTo(0, -s * 0.2, -s * 0.65, -s * 0.2, -s * 0.65, s * 0.25);
+      ctx.bezierCurveTo(-s * 0.65, s * 0.65, 0, s * 0.95, 0, s * 1.1);
+      ctx.bezierCurveTo(0, s * 0.95, s * 0.65, s * 0.65, s * 0.65, s * 0.25);
+      ctx.bezierCurveTo(s * 0.65, -s * 0.2, 0, -s * 0.2, 0, s * 0.3);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function animateBg() {
+      bgTime += 0.016;
+      bgCtx.clearRect(0, 0, bgW, bgH);
+      for (const it of bgItems) {
+        it.y += it.vy;
+        it.x += Math.sin(bgTime * 0.9 + it.p) * 0.25;
+        if (it.y < -30) {
+          it.y = bgH + 30;
+          it.x = Math.random() * bgW;
+        }
+        if (it.isStar) {
+          bgCtx.save();
+          bgCtx.globalAlpha = it.a;
+          bgCtx.fillStyle = '#ffc2d6';
+          bgCtx.beginPath();
+          bgCtx.arc(it.x, it.y, it.s * 0.35, 0, Math.PI * 2);
+          bgCtx.fill();
+          bgCtx.restore();
+        } else {
+          drawMiniHeart(bgCtx, it.x, it.y, it.s, '#ff9ebb', it.a);
+        }
+      }
+      requestAnimationFrame(animateBg);
+    }
+    animateBg();
+
+    // ============================================================
+    // 3. MÁQUINA GACHAPON
+    // ============================================================
+    const mCanvas = document.getElementById('machine-canvas');
+    const mCtx = mCanvas.getContext('2d');
+    const mDpr = Math.min(window.devicePixelRatio || 1, 2);
+    mCanvas.width = 260 * mDpr;
+    mCanvas.height = 360 * mDpr;
+    mCtx.setTransform(mDpr, 0, 0, mDpr, 0, 0);
+
+    let knobAngle = 0;
+    let isSpinning = false;
+    let dropBall = null;
+
+    const balls = [
+      { ox: 88, oy: 152, r: 22, c: '#ff9ebb', p: 0 },
+      { ox: 132, oy: 162, r: 23, c: '#ffd166', p: 1 },
+      { ox: 174, oy: 150, r: 22, c: '#bce4ff', p: 2 },
+      { ox: 105, oy: 120, r: 22, c: '#e2d4f5', p: 3 },
+      { ox: 155, oy: 122, r: 22, c: '#f7c59f', p: 4 },
+      { ox: 130, oy: 92, r: 21, c: '#d94c66', p: 5 }
+    ];
+
+    function drawCapsule(ctx, x, y, r, topColor) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.beginPath();
+      ctx.arc(0, 0, r, 0, Math.PI * 2);
+      ctx.fillStyle = '#fff';
+      ctx.fill();
+      ctx.lineWidth = 2.5;
+      ctx.strokeStyle = '#754b58';
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(0, 0, r - 1.2, Math.PI, 0, false);
+      ctx.closePath();
+      ctx.fillStyle = topColor;
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.moveTo(-r + 1.5, 0);
+      ctx.lineTo(r - 1.5, 0);
+      ctx.stroke();
+
+      ctx.fillStyle = 'rgba(255,255,255,0.65)';
+      ctx.beginPath();
+      ctx.ellipse(-r * 0.38, -r * 0.38, r * 0.28, r * 0.14, -0.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawMachine() {
+      mCtx.clearRect(0, 0, 260, 360);
+      const outline = '#754b58';
+
+      mCtx.fillStyle = 'rgba(180, 100, 128, 0.2)';
+      mCtx.beginPath();
+      mCtx.ellipse(130, 344, 96, 12, 0, 0, Math.PI * 2);
+      mCtx.fill();
+
+      mCtx.fillStyle = 'rgba(255, 255, 255, 0.58)';
+      mCtx.strokeStyle = outline;
+      mCtx.lineWidth = 4;
+      mCtx.beginPath();
+      mCtx.roundRect(42, 34, 176, 166, 68);
+      mCtx.fill();
+      mCtx.stroke();
+
+      for (const b of balls) {
+        const jx = isSpinning ? Math.sin(bgTime * 28 + b.p * 2) * 14 : 0;
+        const jy = isSpinning ? Math.cos(bgTime * 24 + b.p * 1.7) * 12 : 0;
+        drawCapsule(mCtx, b.ox + jx, b.oy + jy, b.r, b.c);
+      }
+
+      mCtx.fillStyle = 'rgba(255, 255, 255, 0.45)';
+      mCtx.beginPath();
+      mCtx.ellipse(82, 82, 16, 36, 0.35, 0, Math.PI * 2);
+      mCtx.fill();
+
+      mCtx.fillStyle = '#ff9ebb';
+      mCtx.strokeStyle = outline;
+      mCtx.lineWidth = 4;
+      mCtx.beginPath();
+      mCtx.roundRect(60, 14, 140, 28, 14);
+      mCtx.fill();
+      mCtx.stroke();
+      drawMiniHeart(mCtx, 130, 21, 9, '#fff', 0.95);
+
+      const bodyGrad = mCtx.createLinearGradient(44, 190, 216, 338);
+      bodyGrad.addColorStop(0, '#ffb0c8');
+      bodyGrad.addColorStop(1, '#ff7da4');
+      mCtx.fillStyle = bodyGrad;
+      mCtx.strokeStyle = outline;
+      mCtx.lineWidth = 4;
+      mCtx.beginPath();
+      mCtx.roundRect(46, 184, 168, 154, 24);
+      mCtx.fill();
+      mCtx.stroke();
+
+      mCtx.fillStyle = '#fff5f8';
+      mCtx.beginPath();
+      mCtx.roundRect(62, 198, 136, 62, 16);
+      mCtx.fill();
+      mCtx.stroke();
+
+      mCtx.save();
+      mCtx.translate(130, 229);
+      mCtx.rotate(knobAngle);
+      mCtx.fillStyle = '#fff';
+      mCtx.strokeStyle = outline;
+      mCtx.lineWidth = 3.5;
+      mCtx.beginPath();
+      mCtx.arc(0, 0, 22, 0, Math.PI * 2);
+      mCtx.fill();
+      mCtx.stroke();
+      mCtx.fillStyle = '#ff7da4';
+      mCtx.beginPath();
+      mCtx.roundRect(-20, -6, 40, 12, 6);
+      mCtx.fill();
+      mCtx.stroke();
+      mCtx.restore();
+
+      mCtx.fillStyle = '#754b58';
+      mCtx.beginPath();
+      mCtx.roundRect(84, 276, 92, 48, 14);
+      mCtx.fill();
+      mCtx.fillStyle = 'rgba(255,255,255,0.16)';
+      mCtx.beginPath();
+      mCtx.roundRect(88, 280, 84, 20, 10);
+      mCtx.fill();
+
+      if (dropBall) {
+        drawCapsule(mCtx, 130, dropBall.y, 20, dropBall.color);
+      }
+
+      requestAnimationFrame(drawMachine);
+    }
+    drawMachine();
+
+    // ============================================================
+    // 4. DIBUJO DE PELUCHES
+    // ============================================================
+    function drawMiniEnvelope(ctx, x, y, color = '#fffaf5') {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.fillStyle = color;
+      ctx.strokeStyle = '#754b58';
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.roundRect(-26, -17, 52, 34, 6);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(-24, -14);
+      ctx.lineTo(0, 4);
+      ctx.lineTo(24, -14);
+      ctx.stroke();
+
+      drawMiniHeart(ctx, 0, -2, 8, '#ff6f99', 1);
+      ctx.restore();
+    }
+
+    function renderPlushOnCanvas(canvas, id, withEnvelope = true) {
+      const ctx = canvas.getContext('2d');
+      const w = 220, h = 210;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = w * dpr;
+      canvas.height = h * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+
+      const outline = '#6e4954';
+      ctx.lineJoin = 'round';
+      ctx.lineCap = 'round';
+
+      ctx.save();
+      ctx.translate(110, 112);
+
+      const g = ctx.createRadialGradient(0, 0, 10, 0, 0, 88);
+      g.addColorStop(0, id === 'kitty_special' ? 'rgba(255, 240, 180, 0.96)' : 'rgba(255,255,255,0.92)');
+      g.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(0, 0, 88, 0, Math.PI * 2);
+      ctx.fill();
+
+      if (id === 'kitty' || id === 'kitty_special') {
+        const isSpec = id === 'kitty_special';
+        ctx.fillStyle = isSpec ? '#ffd166' : '#ff8fab';
+        ctx.strokeStyle = outline;
+        ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.ellipse(0, 46, 36, 32, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        for (const s of [-1, 1]) {
+          ctx.fillStyle = '#fffafb';
+          ctx.beginPath();
+          ctx.moveTo(s * 24, -42); ctx.quadraticCurveTo(s * 48, -72, s * 56, -46); ctx.quadraticCurveTo(s * 60, -26, s * 46, -16);
+          ctx.closePath(); ctx.fill(); ctx.stroke();
+        }
+        ctx.fillStyle = '#fff';
+        ctx.beginPath(); ctx.ellipse(0, -10, 56, 44, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#4a2f38';
+        ctx.beginPath(); ctx.ellipse(-22, -8, 4.5, 6, 0, 0, Math.PI * 2); ctx.ellipse(22, -8, 4.5, 6, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#ffd166';
+        ctx.beginPath(); ctx.ellipse(0, 0, 6, 4, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.lineWidth = 2.2;
+        for (const s of [-1, 1]) {
+          ctx.beginPath(); ctx.moveTo(s * 44, -8); ctx.lineTo(s * 62, -12);
+          ctx.moveTo(s * 46, 0); ctx.lineTo(s * 64, 2); ctx.stroke();
+        }
+        ctx.save(); ctx.translate(32, -40); ctx.rotate(0.32);
+        ctx.fillStyle = isSpec ? '#ff5d8f' : '#f24c66';
+        ctx.beginPath(); ctx.ellipse(-12, 0, 12, 8, 0, 0, Math.PI * 2); ctx.ellipse(12, 0, 12, 8, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.arc(0, 0, 6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.restore();
+
+        // Coronita dorada para Hello Kitty Especial
+        if (isSpec) {
+          ctx.fillStyle = '#ffd166';
+          ctx.strokeStyle = outline;
+          ctx.lineWidth = 2.4;
+          ctx.beginPath();
+          ctx.moveTo(-22, -54);
+          ctx.lineTo(-18, -76);
+          ctx.lineTo(-6, -64);
+          ctx.lineTo(0, -80);
+          ctx.lineTo(6, -64);
+          ctx.lineTo(18, -76);
+          ctx.lineTo(22, -54);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+        }
+        if (withEnvelope) drawMiniEnvelope(ctx, 0, 52, isSpec ? '#fff8df' : '#fffaf5');
+
+      } else if (id === 'bear') {
+        ctx.strokeStyle = outline; ctx.lineWidth = 3;
+        ctx.fillStyle = '#d9a074';
+        ctx.beginPath(); ctx.ellipse(0, 44, 38, 34, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        for (const s of [-1, 1]) {
+          ctx.fillStyle = '#d9a074';
+          ctx.beginPath(); ctx.arc(s * 36, -40, 16, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#f3d2b3';
+          ctx.beginPath(); ctx.arc(s * 36, -40, 8, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.fillStyle = '#d9a074';
+        ctx.beginPath(); ctx.ellipse(0, -12, 48, 40, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#f3d2b3';
+        ctx.beginPath(); ctx.ellipse(0, 0, 18, 14, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#4a2f38';
+        ctx.beginPath(); ctx.arc(-18, -14, 4.5, 0, Math.PI * 2); ctx.arc(18, -14, 4.5, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(0, -3, 5.5, 4, 0, 0, Math.PI * 2); ctx.fill();
+        if (withEnvelope) drawMiniEnvelope(ctx, 0, 50);
+
+      } else if (id === 'star') {
+        ctx.strokeStyle = outline; ctx.lineWidth = 3;
+        ctx.fillStyle = '#ffe588';
+        ctx.beginPath();
+        for (let i = 0; i < 10; i++) {
+          const r = i % 2 === 0 ? 58 : 30;
+          const a = -Math.PI / 2 + (Math.PI * i) / 5;
+          const x = Math.cos(a) * r, y = Math.sin(a) * r - 6;
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.arc(-14, -10, 6, 0.2, Math.PI - 0.2); ctx.stroke();
+        ctx.beginPath(); ctx.arc(14, -10, 6, 0.2, Math.PI - 0.2); ctx.stroke();
+        ctx.fillStyle = 'rgba(255, 142, 174, 0.6)';
+        ctx.beginPath(); ctx.ellipse(-22, 0, 8, 5, 0, 0, Math.PI * 2); ctx.ellipse(22, 0, 8, 5, 0, 0, Math.PI * 2); ctx.fill();
+        if (withEnvelope) drawMiniEnvelope(ctx, 0, 48);
+
+      } else if (id === 'cloud') {
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(-30, -4, 24, 0, Math.PI * 2);
+        ctx.arc(0, -20, 30, 0, Math.PI * 2);
+        ctx.arc(30, -4, 24, 0, Math.PI * 2);
+        ctx.arc(0, 8, 28, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.ellipse(0, -2, 54, 34, 0, 0, Math.PI * 2);
+        ctx.strokeStyle = '#9fd3f7';
+        ctx.lineWidth = 3;
+        ctx.stroke();
+        ctx.fillStyle = '#4a2f38';
+        ctx.beginPath(); ctx.arc(-16, -6, 4.2, 0, Math.PI * 2); ctx.arc(16, -6, 4.2, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = 'rgba(255, 160, 190, 0.6)';
+        ctx.beginPath(); ctx.ellipse(-26, 4, 8, 5, 0, 0, Math.PI * 2); ctx.ellipse(26, 4, 8, 5, 0, 0, Math.PI * 2); ctx.fill();
+        if (withEnvelope) drawMiniEnvelope(ctx, 0, 46);
+
+      } else if (id === 'capy') {
+        ctx.strokeStyle = outline; ctx.lineWidth = 3;
+        ctx.fillStyle = '#c4936a';
+        ctx.beginPath(); ctx.ellipse(0, 44, 40, 32, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        for (const s of [-1, 1]) {
+          ctx.beginPath(); ctx.arc(s * 28, -40, 9, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        }
+        ctx.beginPath(); ctx.ellipse(0, -8, 48, 38, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#9e704c';
+        ctx.beginPath(); ctx.ellipse(0, 6, 22, 16, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.strokeStyle = '#4a2f38';
+        ctx.beginPath(); ctx.moveTo(-24, -14); ctx.lineTo(-12, -14); ctx.moveTo(12, -14); ctx.lineTo(24, -14); ctx.stroke();
+        ctx.fillStyle = '#ff9838'; ctx.strokeStyle = outline; ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.arc(0, -52, 12, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#5eb55e';
+        ctx.beginPath(); ctx.ellipse(6, -64, 7, 3.5, -0.5, 0, Math.PI * 2); ctx.fill();
+        if (withEnvelope) drawMiniEnvelope(ctx, 0, 52);
+
+      } else if (id === 'cat_white') {
+        // Mia: blanca con collar rosita
+        ctx.strokeStyle = outline; ctx.lineWidth = 3;
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath(); ctx.ellipse(0, 46, 36, 32, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        for (const s of [-1, 1]) {
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath(); ctx.moveTo(s * 20, -40); ctx.lineTo(s * 42, -68); ctx.lineTo(s * 46, -24); ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#ffd6e2';
+          ctx.beginPath(); ctx.moveTo(s * 26, -38); ctx.lineTo(s * 39, -56); ctx.lineTo(s * 41, -30); ctx.closePath(); ctx.fill();
+        }
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath(); ctx.ellipse(0, -10, 48, 38, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#7ea8be';
+        ctx.beginPath(); ctx.arc(-18, -10, 6.2, 0, Math.PI * 2); ctx.arc(18, -10, 6.2, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#31444f';
+        ctx.beginPath(); ctx.arc(-18, -10, 3.1, 0, Math.PI * 2); ctx.arc(18, -10, 3.1, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#fff';
+        ctx.beginPath(); ctx.arc(-20, -12, 1.8, 0, Math.PI * 2); ctx.arc(16, -12, 1.8, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#ff99b6';
+        ctx.beginPath(); ctx.ellipse(0, 0, 5, 3.6, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#ff6f99'; ctx.lineWidth = 7;
+        ctx.beginPath(); ctx.arc(0, 12, 24, 0.25, Math.PI - 0.25); ctx.stroke();
+        ctx.fillStyle = '#ffd166'; ctx.strokeStyle = outline; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(0, 36, 5.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        if (withEnvelope) drawMiniEnvelope(ctx, 0, 56);
+
+      } else if (id === 'cat_fluffy') {
+        // Kira: peludita crema/blanca
+        ctx.strokeStyle = outline; ctx.lineWidth = 3;
+        ctx.fillStyle = '#e8dfd8';
+        ctx.beginPath(); ctx.ellipse(0, 46, 40, 34, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#fffaf7';
+        ctx.beginPath(); ctx.ellipse(0, 26, 36, 16, 0, 0, Math.PI * 2); ctx.fill();
+        for (const s of [-1, 1]) {
+          ctx.fillStyle = '#b5a8a0';
+          ctx.beginPath(); ctx.moveTo(s * 20, -40); ctx.lineTo(s * 44, -68); ctx.lineTo(s * 48, -22); ctx.closePath(); ctx.fill(); ctx.stroke();
+        }
+        ctx.fillStyle = '#f2ece7';
+        ctx.beginPath(); ctx.ellipse(0, -10, 50, 40, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.strokeStyle = '#8e827b'; ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.moveTo(-10, -40); ctx.lineTo(-6, -28);
+        ctx.moveTo(0, -42); ctx.lineTo(0, -28);
+        ctx.moveTo(10, -40); ctx.lineTo(6, -28);
+        ctx.stroke();
+        ctx.fillStyle = '#4a3f3b';
+        ctx.beginPath(); ctx.arc(-18, -10, 5.2, 0, Math.PI * 2); ctx.arc(18, -10, 5.2, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#d98c8c';
+        ctx.beginPath(); ctx.ellipse(0, 0, 5, 3.6, 0, 0, Math.PI * 2); ctx.fill();
+        if (withEnvelope) drawMiniEnvelope(ctx, 0, 54);
+
+      } else if (id === 'cat_tabby') {
+        // Atigrado café con rayas oscuras, pecho cremita y ojitos claros/verdosos
+        ctx.strokeStyle = outline; ctx.lineWidth = 3;
+        ctx.fillStyle = '#b8946e';
+        ctx.beginPath(); ctx.ellipse(0, 46, 38, 32, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#ebd4b7';
+        ctx.beginPath(); ctx.ellipse(0, 32, 22, 16, 0, 0, Math.PI * 2); ctx.fill();
+        for (const s of [-1, 1]) {
+          ctx.fillStyle = '#a37e58';
+          ctx.beginPath(); ctx.moveTo(s * 20, -40); ctx.lineTo(s * 42, -68); ctx.lineTo(s * 46, -24); ctx.closePath(); ctx.fill(); ctx.stroke();
+        }
+        ctx.fillStyle = '#c29e78';
+        ctx.beginPath(); ctx.ellipse(0, -10, 48, 38, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.strokeStyle = '#523b26'; ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(-12, -40); ctx.lineTo(-7, -26);
+        ctx.moveTo(0, -42); ctx.lineTo(0, -25);
+        ctx.moveTo(12, -40); ctx.lineTo(7, -26);
+        ctx.moveTo(-40, -12); ctx.lineTo(-28, -10);
+        ctx.moveTo(40, -12); ctx.lineTo(28, -10);
+        ctx.stroke();
+        // Ojitos verde-miel como en la foto
+        ctx.fillStyle = '#b5c97a';
+        ctx.beginPath(); ctx.arc(-18, -10, 6.2, 0, Math.PI * 2); ctx.arc(18, -10, 6.2, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#2d261e';
+        ctx.beginPath(); ctx.ellipse(-18, -10, 2.2, 4.6, 0, 0, Math.PI * 2); ctx.ellipse(18, -10, 2.2, 4.6, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#d98a7c';
+        ctx.beginPath(); ctx.ellipse(0, 0, 5, 3.6, 0, 0, Math.PI * 2); ctx.fill();
+        if (withEnvelope) drawMiniEnvelope(ctx, 0, 54);
+
+      } else {
+        const iconMap = {
+          mystery_gold: { bg: '#ffd97d', icon: '🎟️' },
+          mystery_star: { bg: '#d7b8ff', icon: '💌' },
+          mystery_pink: { bg: '#ffb3d1', icon: '✨' },
+          mystery_lavender: { bg: '#c9b8ff', icon: '🌙' },
+          mystery_sky: { bg: '#b3e0ff', icon: '🤍' },
+          mystery_wine: { bg: '#d94c66', icon: '🔥' }
+        };
+        const m = iconMap[id] || iconMap.mystery_gold;
+        ctx.fillStyle = m.bg;
+        ctx.strokeStyle = outline; ctx.lineWidth = 3.5;
+        ctx.beginPath(); ctx.arc(0, -12, 46, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#fff';
+        ctx.font = 'bold 42px system-ui';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(m.icon, 0, -12);
+        if (withEnvelope) drawMiniEnvelope(ctx, 0, 50, '#fffaf5');
+      }
+
+      ctx.restore();
+    }
+
+    // ============================================================
+    // 5. LÓGICA DE INTERACCIÓN, AUDIO Y ÁLBUM
+    // ============================================================
+    const spinBtn = document.getElementById('spin-btn');
+    const machineWrap = document.getElementById('machine-wrap');
+    const albumBtn = document.getElementById('album-btn');
+    const albumOverlay = document.getElementById('album-overlay');
+    const albumClose = document.getElementById('album-close');
+    const albumGrid = document.getElementById('album-grid');
+
+    const overlay = document.getElementById('prize-overlay');
+    const prizeStage = document.getElementById('prize-stage');
+    const plushCanvas = document.getElementById('plush-canvas');
+    const prizeTag = document.getElementById('prize-tag');
+    const repeatTag = document.getElementById('repeat-tag');
+    const prizeTitle = document.getElementById('prize-title');
+    const prizeMessage = document.getElementById('prize-message');
+    const audioBtn = document.getElementById('audio-btn');
+    const specialAudio = document.getElementById('special-audio');
+    const closeBtn = document.getElementById('close-btn');
+    const againBtn = document.getElementById('again-btn');
+
+    let currentPrizeId = null;
+
+    function stopAudio() {
+      specialAudio.pause();
+      specialAudio.currentTime = 0;
+      audioBtn.textContent = '▶ Escuchar notita de voz 🎵';
+    }
+
+    audioBtn.addEventListener('click', () => {
+      if (specialAudio.paused) {
+        specialAudio.play().then(() => {
+          audioBtn.textContent = '⏸ Pausar audio';
+        }).catch(() => {
+          audioBtn.textContent = 'Audio aún no subido 💕';
+        });
+      } else {
+        specialAudio.pause();
+        audioBtn.textContent = '▶ Escuchar notita de voz 🎵';
+      }
+    });
+
+    specialAudio.addEventListener('ended', () => {
+      audioBtn.textContent = '▶ Escuchar notita de voz 🎵';
+    });
+
+    function updateCounter() {
+      albumBtn.textContent = `📖 Colección: ${collected.size} / ${prizes.length}`;
+    }
+    updateCounter();
+
+    function showPrize(prize, isRepeat = false, startOpened = false) {
+      stopAudio();
+      currentPrizeId = prize.id;
+      if (!startOpened) {
+        collected.add(prize.id);
+        saveCollected();
+        updateCounter();
+      }
+
+      renderPlushOnCanvas(plushCanvas, prize.id, !startOpened);
+
+      prizeTag.textContent = prize.tag;
+      prizeTag.className = prize.special
+        ? 'prize-tag special'
+        : (prize.mystery ? 'prize-tag mystery' : 'prize-tag');
+      repeatTag.style.display = isRepeat ? 'inline-block' : 'none';
+      prizeTitle.textContent = prize.title;
+      prizeMessage.textContent = prize.message;
+      audioBtn.style.display = prize.hasAudio ? 'inline-block' : 'none';
+
+      if (startOpened) {
+        prizeStage.classList.add('opened');
+      } else {
+        prizeStage.classList.remove('opened');
+      }
+      overlay.classList.add('active');
+    }
+
+    plushCanvas.addEventListener('click', () => {
+      if (!prizeStage.classList.contains('opened')) {
+        prizeStage.classList.add('opened');
+        if (currentPrizeId) {
+          renderPlushOnCanvas(plushCanvas, currentPrizeId, false);
+        }
+      }
+    });
+
+    function spin() {
+      if (isSpinning) return;
+      isSpinning = true;
+      spinBtn.disabled = true;
+      machineWrap.classList.add('shaking');
+
+      const { prize, isRepeat } = rollPrize();
+      let step = 0;
+      const timer = setInterval(() => {
+        knobAngle += 0.28;
+        step++;
+        if (step >= 22) {
+          clearInterval(timer);
+          machineWrap.classList.remove('shaking');
+          dropBall = { y: 245, vy: 2, color: prize.capsuleColor };
+          const dropTimer = setInterval(() => {
+            dropBall.y += dropBall.vy;
+            dropBall.vy += 1.1;
+            if (dropBall.y >= 302) {
+              dropBall.y = 302;
+              clearInterval(dropTimer);
+              setTimeout(() => {
+                isSpinning = false;
+                spinBtn.disabled = false;
+                dropBall = null;
+                showPrize(prize, isRepeat, false);
+              }, 340);
+            }
+          }, 24);
+        }
+      }, 40);
+    }
+
+    function openAlbum() {
+      albumGrid.innerHTML = '';
+      for (const p of prizes) {
+        const unlocked = collected.has(p.id);
+        const slot = document.createElement('div');
+        slot.className = 'album-slot'
+          + (unlocked ? '' : ' locked')
+          + (p.mystery ? ' mystery-slot' : '');
+
+        if (unlocked) {
+          const c = document.createElement('canvas');
+          renderPlushOnCanvas(c, p.id, false);
+          slot.appendChild(c);
+
+          const name = document.createElement('div');
+          name.className = 'slot-name';
+          name.textContent = p.title;
+          slot.appendChild(name);
+
+          slot.addEventListener('click', () => {
+            albumOverlay.classList.remove('active');
+            showPrize(p, false, true);
+          });
+        } else {
+          const q = document.createElement('div');
+          q.className = 'slot-locked-icon';
+          q.textContent = p.special ? '✨?' : '???';
+          slot.appendChild(q);
+
+          const name = document.createElement('div');
+          name.className = 'slot-name';
+          name.textContent = p.mystery ? 'Misteriosa' : 'Bloqueado';
+          slot.appendChild(name);
+        }
+        albumGrid.appendChild(slot);
+      }
+      albumOverlay.classList.add('active');
+    }
+
+    spinBtn.addEventListener('click', spin);
+    albumBtn.addEventListener('click', openAlbum);
+    albumClose.addEventListener('click', () => albumOverlay.classList.remove('active'));
+    albumOverlay.addEventListener('click', (e) => {
+      if (e.target === albumOverlay) albumOverlay.classList.remove('active');
+    });
+
+    closeBtn.addEventListener('click', () => {
+      stopAudio();
+      overlay.classList.remove('active');
+    });
+    againBtn.addEventListener('click', () => {
+      stopAudio();
+      overlay.classList.remove('active');
+      setTimeout(spin, 260);
+    });
+    overlay.addEventListener('click', (e) => {
+      if (e.target === overlay) {
+        stopAudio();
+        overlay.classList.remove('active');
+      }
+    });
+  </script>
+</body>
+</html>
