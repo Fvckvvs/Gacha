@@ -541,28 +541,41 @@
       outline: none;
       background: #fff;
     }
-    .status-msg { font-size: 12px; font-weight: 700; text-align: center; min-height: 18px; }
+    .status-msg { font-size: 12.5px; font-weight: 700; text-align: center; min-height: 18px; }
 
-    .trivia-q {
+    .trivia-card {
       background: #fff;
       border: 1.8px solid #f7d2de;
-      border-radius: 16px;
-      padding: 12px;
+      border-radius: 18px;
+      padding: 14px;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 10px;
+      text-align: center;
     }
-    .trivia-q p { font-size: 13px; font-weight: 700; color: #8f3a58; }
-    .trivia-opts { display: flex; flex-direction: column; gap: 6px; }
+    .trivia-badge {
+      align-self: center;
+      font-size: 10.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: #ffe8ef;
+      color: #c2577c;
+    }
+    .trivia-badge.personal { background: linear-gradient(90deg, #fff3c4, #ffe0f0); color: #9e6b1a; }
+    .trivia-card p { font-size: 14px; font-weight: 700; color: #8f3a58; line-height: 1.4; }
+    .trivia-opts { display: flex; flex-direction: column; gap: 7px; }
     .opt-btn {
       background: #fff5f8;
       border: 1.5px solid #f2c6d4;
       color: #7d4558;
-      font-size: 12.5px;
+      font-size: 13px;
       font-weight: 700;
-      padding: 8px 12px;
+      padding: 9px 12px;
       border-radius: 12px;
-      text-align: left;
+      text-align: center;
       cursor: pointer;
     }
     .opt-btn.correct { background: #dff7e6; border-color: #6bc484; color: #246b38; }
@@ -616,7 +629,7 @@
 <body>
   <canvas id="bg-canvas"></canvas>
   <canvas id="confetti-canvas"></canvas>
-  <audio id="special-audio" src="audio_kitty.mp3" preload="auto"></audio>
+  <audio id="special-audio" preload="auto"></audio>
 
   <div class="app">
     <div class="top-bar">
@@ -631,7 +644,7 @@
         <button class="pill-btn" id="daily-btn">🎁 Diario +5</button>
         <button class="pill-btn" id="shop-btn">🛍️ Tienda</button>
         <button class="pill-btn" id="codes-btn">🔑 Códigos</button>
-        <button class="pill-btn" id="trivia-btn">❓ Trivias</button>
+        <button class="pill-btn" id="trivia-btn">❓ Trivia (3/3)</button>
       </div>
     </div>
 
@@ -718,21 +731,21 @@
       <div class="card-item">
         <div class="card-item-info">
           <h3>🧸 Peluche al azar</h3>
-          <p>Garantiza un peluche que aún no tengas (ruleta ciega).</p>
+          <p>Si sale repetido te devuelve +3 ⭐.</p>
         </div>
         <button class="buy-btn" id="buy-plush">5 ⭐</button>
       </div>
       <div class="card-item">
         <div class="card-item-info">
           <h3>🎟️ Cupón / Misteriosa</h3>
-          <p>Garantiza un cupón nuevo que aún no tengas.</p>
+          <p>Si sale repetido te devuelve +4 ⭐.</p>
         </div>
         <button class="buy-btn" id="buy-mystery">8 ⭐</button>
       </div>
       <div class="card-item">
         <div class="card-item-info">
           <h3>👑 Cofre Especial</h3>
-          <p>Garantiza una pieza Especial rara que te falte.</p>
+          <p>Si sale repetido te devuelve +6 ⭐.</p>
         </div>
         <button class="buy-btn" id="buy-special">12 ⭐</button>
       </div>
@@ -740,30 +753,36 @@
     </div>
   </div>
 
-  <!-- Modal Códigos -->
+  <!-- Modal Códigos (input en blanco) -->
   <div class="modal-overlay" id="codes-overlay">
     <div class="modal-box">
       <div class="modal-header">
         <h2>Códigos Secretos 🔑</h2>
         <button class="modal-close" data-close="codes-overlay">✕</button>
       </div>
-      <p style="font-size:12px; color:#8c6472;">Escribe el código que te envié (no importa mayúsculas o minúsculas):</p>
+      <p style="font-size:12px; color:#8c6472;">Escribe el código secreto aquí:</p>
       <div class="code-form">
-        <input type="text" id="code-input" placeholder="Ej: mia, te quiero..." />
+        <input type="text" id="code-input" placeholder="" autocomplete="off" />
         <button class="btn-primary" id="redeem-btn">Canjear</button>
       </div>
       <div class="status-msg" id="code-msg"></div>
     </div>
   </div>
 
-  <!-- Modal Trivias -->
+  <!-- Modal Trivia (1 aleatoria a la vez, 3 por día) -->
   <div class="modal-overlay" id="trivia-overlay">
     <div class="modal-box">
       <div class="modal-header">
-        <h2>Trivias (+3 ⭐ c/u) ❓</h2>
+        <h2>Trivia Diaria ❓</h2>
         <button class="modal-close" data-close="trivia-overlay">✕</button>
       </div>
-      <div id="trivia-list" style="display:flex; flex-direction:column; gap:10px;"></div>
+      <div class="stats-row">
+        <span id="trivia-daily-status">Te quedan 3 preguntas hoy</span>
+        <span>Personales +4 ⭐ · Generales +2 ⭐</span>
+      </div>
+      <div id="trivia-container"></div>
+      <div class="status-msg" id="trivia-msg"></div>
+      <button class="btn-primary" id="trivia-next-btn" style="display:none; align-self:center;">Siguiente pregunta ✨</button>
     </div>
   </div>
 
@@ -787,9 +806,9 @@
       { id: 'mystery_lavender', tag: 'Misteriosa 🌙', mystery: true, title: 'Dormidita pendiente', message: '"Vale por una dormidita pendiente, sin alarmas ni afán. 🌙"', capsuleColor: '#c9b8ff' },
       { id: 'mystery_sky', tag: 'Misteriosa 🤍', mystery: true, title: 'Día de mimos', message: '"Vale por un día donde yo te consienta todo lo que quieras: te escucho, te mimo y hacemos lo que tú digas. 🤍"', capsuleColor: '#b3e0ff' },
       { id: 'mystery_wine', tag: 'Especial 🔥', mystery: true, special: true, spicy: true, title: 'Coito pendiente', message: '"Guardado para cuando estemos juntos... un coito pendiente sin afanes y rico. 🔥"', capsuleColor: '#d94c66' },
-      { id: 'kitty_special', tag: 'Especial 👑', mystery: true, special: true, hasAudio: true, title: 'Hello Kitty Especial', message: '"Solo quería dejarte un pedacito extra de mí aquí guardado. Te quiero muchísimo, mi niña preciosa. 🎀💗"', capsuleColor: '#ffd166' },
+      { id: 'kitty_special', tag: 'Especial 👑', mystery: true, special: true, audio: 'audio_kitty.mp3', title: 'Hello Kitty Especial', message: '"Solo quería dejarte un pedacito extra de mí aquí guardado. Te quiero muchísimo, mi niña preciosa. 🎀💗"', capsuleColor: '#ffd166' },
 
-      // --- 9 PELUCHES NUEVOS (incluye Fresa Especial) ---
+      // --- 9 PELUCHES NUEVOS ---
       { id: 'bunny_pj', tag: 'Peluche', icon: '🐰', bg: '#fce4ec', title: 'Conejito en pijama', message: '"Tranquila, ve a tu ritmo y sin afanes. Descansa cuando lo necesites. 🐰"', capsuleColor: '#f8bbd0' },
       { id: 'axolotl', tag: 'Peluche', icon: '💖', bg: '#ffd6e7', title: 'Ajolote rosita', message: '"Gracias por quedarte un rato y por las risas, incluso en los días pesados. 💖"', capsuleColor: '#ffb3d1' },
       { id: 'duckling', tag: 'Peluche', icon: '🦆', bg: '#fff3b0', title: 'Patito', message: '"Acuérdate de comer algo rico aunque sea poquito, no te olvides de cuidarte. 🦆"', capsuleColor: '#ffe082' },
@@ -815,13 +834,13 @@
       // --- 5 ESPECIALES EXTRA ---
       { id: 'sp_moon', tag: 'Especial 🌙', special: true, icon: '🌙', bg: '#dcd6f7', title: 'Luna de Plata', message: '"Por si te cuesta dormir, respira hondo y deja todo pa mañana. 🌙"', capsuleColor: '#b8b0f0' },
       { id: 'sp_cherry', tag: 'Especial 🍒', mystery: true, special: true, spicy: true, icon: '🍒', bg: '#ffccd5', title: 'Cereza Picante', message: '"Guardado para cuando queramos subir el tono: tú dices el ritmo y yo te sigo. 🍒🔥"', capsuleColor: '#e63956' },
-      { id: 'sp_crystal', tag: 'Especial 💎', special: true, icon: '💎', bg: '#d4f1ff', title: 'Corazón de Cristal', message: '"Pase lo que pase, igual valoro mucho cada rato que compartimos. 💎"', capsuleColor: '#99ddff' },
+      { id: 'sp_crystal', tag: 'Especial 💎', special: true, audio: 'audio_cristal.mp3', icon: '💎', bg: '#d4f1ff', title: 'Corazón de Cristal', message: '"Pase lo que pase, igual valoro mucho cada rato que compartimos. 💎"', capsuleColor: '#99ddff' },
       { id: 'sp_silk', tag: 'Especial 🔥', mystery: true, special: true, spicy: true, icon: '🔥', bg: '#f2b5c4', title: 'Seda Roja', message: '"Vale por una noche sin pena, provocándonos bonito hasta que nos dé sueño. 🔥"', capsuleColor: '#b5173d' },
       { id: 'sp_crimson', tag: 'Especial 🔥', mystery: true, special: true, spicy: true, icon: '🌹', bg: '#f2c6cf', title: 'Noche sin afán', message: '"Guardado para un rato solo de los dos, con ganas, calma y sin mirar el reloj. 🔥"', capsuleColor: '#c92a49' }
     ];
 
     // ============================================================
-    // 2. CÓDIGOS SECRETOS Y TRIVIAS
+    // 2. CÓDIGOS SECRETOS (+ código maestro admin1234)
     // ============================================================
     const SECRET_CODES = {
       'mia': 6,
@@ -837,17 +856,37 @@
       'ash': 5
     };
 
+    // ============================================================
+    // 3. TRIVIAS: 6 PERSONALES (+4 ⭐) + 14 CULTURA GENERAL (+2 ⭐)
+    // ============================================================
     const TRIVIAS = [
-      { id: 't1', q: '¿Cuál fue el álbum que alguna vez escuchamos juntos?', opts: ['Debí tirar más fotos', 'Un Verano Sin Ti', 'Nadie Sabe Lo Que Va a Pasar Mañana'], ans: 0 },
-      { id: 't2', q: '¿De qué color es el collar que lleva Kira?', opts: ['Rosado', 'Blanco', 'Negro'], ans: 1 },
-      { id: 't3', q: '¿Cuál es la gatita que lleva el collar rosa?', opts: ['Kira', 'Argus', 'Mia'], ans: 2 },
-      { id: 't4', q: '¿Qué tiene el capibara en la cabeza?', opts: ['Una flor', 'Naranja', 'Un gorrito'], ans: 1 },
-      { id: 't5', q: '¿Cómo se llama el gato atigrado?', opts: ['Argus', 'Milo', 'Simba'], ans: 0 },
-      { id: 't6', q: '¿Cuál fue la flor que a ambos nos gusta?', opts: ['Rosas', 'Girasoles', 'Lirios'], ans: 2 }
+      // Personales (+4 ⭐)
+      { id: 'p1', personal: true, reward: 4, q: '¿Cuál fue el álbum que alguna vez escuchamos juntos?', opts: ['Debí tirar más fotos', 'Un Verano Sin Ti', 'Nadie Sabe Lo Que Va a Pasar Mañana'], ans: 0 },
+      { id: 'p2', personal: true, reward: 4, q: '¿De qué color es el collar que lleva Kira?', opts: ['Rosado', 'Blanco', 'Negro'], ans: 1 },
+      { id: 'p3', personal: true, reward: 4, q: '¿Cuál es la gatita que lleva el collar rosa?', opts: ['Kira', 'Argus', 'Mia'], ans: 2 },
+      { id: 'p4', personal: true, reward: 4, q: '¿Qué tiene el capibara en la cabeza?', opts: ['Una flor', 'Naranja', 'Un gorrito'], ans: 1 },
+      { id: 'p5', personal: true, reward: 4, q: '¿Cómo se llama el gato atigrado?', opts: ['Argus', 'Milo', 'Simba'], ans: 0 },
+      { id: 'p6', personal: true, reward: 4, q: '¿Cuál fue la flor que a ambos nos gusta?', opts: ['Rosas', 'Girasoles', 'Lirios'], ans: 2 },
+
+      // Cultura general (+2 ⭐)
+      { id: 'g1', personal: false, reward: 2, q: '¿Cuántos días tiene una semana?', opts: ['5', '6', '7'], ans: 2 },
+      { id: 'g2', personal: false, reward: 2, q: '¿Cuál es el planeta más cercano al Sol?', opts: ['Venus', 'Mercurio', 'Marte'], ans: 1 },
+      { id: 'g3', personal: false, reward: 2, q: '¿Qué color sale al mezclar azul y amarillo?', opts: ['Verde', 'Morado', 'Naranja'], ans: 0 },
+      { id: 'g4', personal: false, reward: 2, q: '¿Cuántos colores tiene el arcoíris?', opts: ['6', '7', '8'], ans: 1 },
+      { id: 'g5', personal: false, reward: 2, q: '¿Cuál es el océano más grande del mundo?', opts: ['Atlántico', 'Índico', 'Pacífico'], ans: 2 },
+      { id: 'g6', personal: false, reward: 2, q: '¿Qué animal es conocido como el rey de la selva?', opts: ['León', 'Tigre', 'Elefante'], ans: 0 },
+      { id: 'g7', personal: false, reward: 2, q: '¿Cuál es la capital de Francia?', opts: ['Roma', 'París', 'Madrid'], ans: 1 },
+      { id: 'g8', personal: false, reward: 2, q: '¿Cuántos minutos tiene una hora?', opts: ['50', '60', '90'], ans: 1 },
+      { id: 'g9', personal: false, reward: 2, q: '¿Qué instrumento tiene teclas blancas y negras?', opts: ['Guitarra', 'Piano', 'Violín'], ans: 1 },
+      { id: 'g10', personal: false, reward: 2, q: '¿Cuál es el continente donde está Japón?', opts: ['Europa', 'Asia', 'África'], ans: 1 },
+      { id: 'g11', personal: false, reward: 2, q: '¿Qué gas respiramos principalmente para vivir?', opts: ['Oxígeno', 'Helio', 'Carbono'], ans: 0 },
+      { id: 'g12', personal: false, reward: 2, q: '¿Cuántas patas tiene una araña?', opts: ['6', '8', '10'], ans: 1 },
+      { id: 'g13', personal: false, reward: 2, q: '¿Cuál es el mes más corto del año?', opts: ['Enero', 'Febrero', 'Abril'], ans: 1 },
+      { id: 'g14', personal: false, reward: 2, q: '¿Qué estación del año sigue al verano?', opts: ['Otoño', 'Invierno', 'Primavera'], ans: 0 }
     ];
 
     // ============================================================
-    // 3. ESTADO GUARDADO EN LOCALSTORAGE (Mantiene v2 intacto)
+    // 4. ESTADO GUARDADO EN LOCALSTORAGE (Mantiene v2 intacto)
     // ============================================================
     const STORAGE_KEY = 'gachapon_luu_collected_v2';
     const STATS_KEY = 'gachapon_luu_stats_v1';
@@ -858,7 +897,16 @@
       if (Array.isArray(saved)) collected = new Set(saved);
     } catch (_) {}
 
-    let stats = { coins: 10, spins: 0, lastDaily: '', usedCodes: [], solvedTrivias: [], muted: false };
+    let stats = {
+      coins: 10,
+      spins: 0,
+      lastDaily: '',
+      usedCodes: [],
+      solvedTrivias: [],
+      triviaDay: '',
+      triviaCountToday: 0,
+      muted: false
+    };
     try {
       const savedStats = JSON.parse(localStorage.getItem(STATS_KEY) || 'null');
       if (savedStats && typeof savedStats === 'object') {
@@ -873,8 +921,22 @@
       try { localStorage.setItem(STATS_KEY, JSON.stringify(stats)); } catch (_) {}
     }
 
+    function todayKey() {
+      const d = new Date();
+      return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+    }
+
+    function ensureTriviaDay() {
+      const tk = todayKey();
+      if (stats.triviaDay !== tk) {
+        stats.triviaDay = tk;
+        stats.triviaCountToday = 0;
+        saveStats();
+      }
+    }
+
     // ============================================================
-    // 4. SONIDOS CON WEB AUDIO API (Sin archivos externos)
+    // 5. SONIDOS CON WEB AUDIO API
     // ============================================================
     let audioCtx = null;
     function getAudioCtx() {
@@ -904,9 +966,10 @@
     function sfxPop() { playTone(320, 0.08, 'sine', 0.1); playTone(640, 0.12, 'sine', 0.08, 0.04); }
     function sfxWin() { playTone(523, 0.14, 'sine', 0.08, 0); playTone(659, 0.14, 'sine', 0.08, 0.08); playTone(784, 0.24, 'sine', 0.08, 0.16); }
     function sfxSpecial() { [523, 659, 784, 1046].forEach((f, i) => playTone(f, 0.24, 'triangle', 0.09, i * 0.09)); }
+    function sfxWrong() { playTone(260, 0.16, 'sine', 0.06, 0); playTone(220, 0.2, 'sine', 0.05, 0.1); }
 
     // ============================================================
-    // 5. PROBABILIDADES (55% nuevo / 45% repetido en normal; Suerte x2.5 = 100% nuevo)
+    // 6. PROBABILIDADES (55% nuevo / 45% repetido en normal; Suerte x2.5 = 100% nuevo)
     // ============================================================
     function getPrizeWeight(p, progress, isLucky) {
       let w = 1.0;
@@ -948,7 +1011,7 @@
     }
 
     // ============================================================
-    // 6. FONDO Y CONFETI
+    // 7. FONDO Y CONFETI
     // ============================================================
     const bgCanvas = document.getElementById('bg-canvas');
     const bgCtx = bgCanvas.getContext('2d');
@@ -1026,7 +1089,7 @@
     animateBg();
 
     // ============================================================
-    // 7. MÁQUINA GACHAPON
+    // 8. MÁQUINA GACHAPON
     // ============================================================
     const mCanvas = document.getElementById('machine-canvas');
     const mCtx = mCanvas.getContext('2d');
@@ -1089,7 +1152,7 @@
     drawMachine();
 
     // ============================================================
-    // 8. DIBUJO DE PELUCHES / ICONOS
+    // 9. DIBUJO DE PELUCHES / ICONOS
     // ============================================================
     function drawMiniEnvelope(ctx, x, y, color = '#fffaf5') {
       ctx.save(); ctx.translate(x, y); ctx.fillStyle = color; ctx.strokeStyle = '#754b58'; ctx.lineWidth = 2.6;
@@ -1227,12 +1290,13 @@
     }
 
     // ============================================================
-    // 9. UI, MONEDAS, DIARIO, CÓDIGOS, TRIVIA, TIENDA Y ÁLBUM
+    // 10. UI, AUDIOS, DIARIO, CÓDIGOS, TRIVIA DIARIA, TIENDA Y ÁLBUM
     // ============================================================
     const albumBtn = document.getElementById('album-btn');
     const coinDisplay = document.getElementById('coin-display');
     const soundBtn = document.getElementById('sound-btn');
     const dailyBtn = document.getElementById('daily-btn');
+    const triviaBtn = document.getElementById('trivia-btn');
     const spinBtn = document.getElementById('spin-btn');
     const luckBtn = document.getElementById('luck-btn');
     const machineWrap = document.getElementById('machine-wrap');
@@ -1255,18 +1319,16 @@
     let currentPrizeId = null;
     let activeFilter = 'all';
 
-    function todayKey() {
-      const d = new Date();
-      return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
-    }
-
     function updateHUD() {
+      ensureTriviaDay();
       albumBtn.textContent = `📖 ${collected.size} / ${prizes.length}`;
       coinDisplay.textContent = `⭐ ${stats.coins}`;
       soundBtn.textContent = stats.muted ? '🔇' : '🔊';
       const claimed = stats.lastDaily === todayKey();
       dailyBtn.textContent = claimed ? '🎁 Diario ✓' : '🎁 Diario +5';
       dailyBtn.style.opacity = claimed ? '0.65' : '1';
+      const leftToday = Math.max(0, 3 - stats.triviaCountToday);
+      triviaBtn.textContent = `❓ Trivia (${leftToday}/3)`;
       luckBtn.disabled = isSpinning || stats.coins < 3;
       document.getElementById('buy-plush').disabled = stats.coins < 5;
       document.getElementById('buy-mystery').disabled = stats.coins < 8;
@@ -1301,12 +1363,12 @@
     });
     specialAudio.addEventListener('ended', () => { audioBtn.textContent = '▶ Escuchar notita de voz 🎵'; });
 
-    function showPrize(prize, isRepeat = false, startOpened = false) {
+    function showPrize(prize, isRepeat = false, startOpened = false, refundAmount = 1) {
       stopAudio();
       currentPrizeId = prize.id;
       if (!startOpened) {
         if (isRepeat) {
-          stats.coins += 1;
+          stats.coins += refundAmount;
         } else {
           collected.add(prize.id);
           saveCollected();
@@ -1316,10 +1378,23 @@
       renderPlushOnCanvas(plushCanvas, prize.id, !startOpened);
       prizeTag.textContent = prize.tag;
       prizeTag.className = prize.special ? 'prize-tag special' : (prize.mystery ? 'prize-tag mystery' : 'prize-tag');
-      repeatTag.style.display = isRepeat ? 'inline-block' : 'none';
+      if (isRepeat) {
+        repeatTag.textContent = `¡Repetido! +${refundAmount} ⭐`;
+        repeatTag.style.display = 'inline-block';
+      } else {
+        repeatTag.style.display = 'none';
+      }
       prizeTitle.textContent = prize.title;
       prizeMessage.textContent = prize.message;
-      audioBtn.style.display = prize.hasAudio ? 'inline-block' : 'none';
+
+      if (prize.audio) {
+        specialAudio.src = prize.audio;
+        audioBtn.style.display = 'inline-block';
+      } else {
+        specialAudio.removeAttribute('src');
+        audioBtn.style.display = 'none';
+      }
+
       prizeStage.classList.toggle('opened', startOpened);
       prizeOverlay.classList.add('active');
     }
@@ -1332,7 +1407,7 @@
       }
     });
 
-    function openCapsuleAnimation(prize, isRepeat) {
+    function openCapsuleAnimation(prize, isRepeat, refundAmount = 1) {
       capTop.style.background = prize.capsuleColor;
       bigCapsule.classList.remove('split', 'wobble');
       capOverlay.classList.add('active');
@@ -1344,7 +1419,7 @@
       }, 520);
       setTimeout(() => {
         capOverlay.classList.remove('active');
-        showPrize(prize, isRepeat, false);
+        showPrize(prize, isRepeat, false, refundAmount);
       }, 940);
     }
 
@@ -1380,7 +1455,7 @@
               dropBall.y = 270; clearInterval(dropTimer);
               setTimeout(() => {
                 isSpinning = false; spinBtn.disabled = false; dropBall = null; updateHUD();
-                openCapsuleAnimation(prize, isRepeat);
+                openCapsuleAnimation(prize, isRepeat, 1);
               }, 220);
             }
           }, 24);
@@ -1452,19 +1527,32 @@
       }
     });
 
-    // --- Tienda con ruleta ciega ---
-    function runBlindRoulette(pool, cost) {
+    // --- Tienda con ruleta ciega y reembolso parcial si sale repetido ---
+    function runBlindRoulette(fullPool, cost, refund) {
       const shopMsg = document.getElementById('shop-msg');
-      if (pool.length === 0) { shopMsg.textContent = '¡Ya tienes todos los premios de esta categoría! 💕'; return; }
       if (stats.coins < cost) { shopMsg.textContent = 'No te alcanzan las ⭐ todavía 😅'; return; }
       stats.coins -= cost; saveStats(); updateHUD();
       document.getElementById('shop-overlay').classList.remove('active');
+
+      const unowned = fullPool.filter(p => !collected.has(p.id));
+      const owned = fullPool.filter(p => collected.has(p.id));
+
+      let isRepeat = false;
+      let chosen;
+      if (unowned.length === 0) {
+        chosen = fullPool[Math.floor(Math.random() * fullPool.length)];
+        isRepeat = true;
+      } else if (owned.length > 0 && Math.random() < 0.20) {
+        chosen = owned[Math.floor(Math.random() * owned.length)];
+        isRepeat = true;
+      } else {
+        chosen = unowned[Math.floor(Math.random() * unowned.length)];
+      }
 
       const rOv = document.getElementById('roulette-overlay');
       const rSlot = document.getElementById('roulette-slot');
       rOv.classList.add('active');
       const symbols = ['???', '🎁', '✨', '🎀', '🧸', '💌', '🔥'];
-      const chosen = pool[Math.floor(Math.random() * pool.length)];
 
       let count = 0;
       const run = () => {
@@ -1474,22 +1562,40 @@
         if (count < 16) setTimeout(run, 65 + count * 12);
         else {
           rOv.classList.remove('active');
-          openCapsuleAnimation(chosen, false);
+          openCapsuleAnimation(chosen, isRepeat, refund);
         }
       };
       run();
     }
 
     document.getElementById('shop-btn').addEventListener('click', () => { document.getElementById('shop-msg').textContent = ''; updateHUD(); document.getElementById('shop-overlay').classList.add('active'); });
-    document.getElementById('buy-plush').addEventListener('click', () => runBlindRoulette(prizes.filter(p => !p.mystery && !p.special && !collected.has(p.id)), 5));
-    document.getElementById('buy-mystery').addEventListener('click', () => runBlindRoulette(prizes.filter(p => p.mystery && !p.special && !collected.has(p.id)), 8));
-    document.getElementById('buy-special').addEventListener('click', () => runBlindRoulette(prizes.filter(p => p.special && !collected.has(p.id)), 12));
+    document.getElementById('buy-plush').addEventListener('click', () => runBlindRoulette(prizes.filter(p => !p.mystery && !p.special), 5, 3));
+    document.getElementById('buy-mystery').addEventListener('click', () => runBlindRoulette(prizes.filter(p => p.mystery && !p.special), 8, 4));
+    document.getElementById('buy-special').addEventListener('click', () => runBlindRoulette(prizes.filter(p => p.special), 12, 6));
 
-    // --- Códigos secretos ---
-    document.getElementById('codes-btn').addEventListener('click', () => { document.getElementById('code-msg').textContent = ''; document.getElementById('code-input').value = ''; document.getElementById('codes-overlay').classList.add('active'); });
+    // --- Códigos secretos + código maestro admin1234 ---
+    document.getElementById('codes-btn').addEventListener('click', () => {
+      document.getElementById('code-msg').textContent = '';
+      document.getElementById('code-input').value = '';
+      document.getElementById('codes-overlay').classList.add('active');
+    });
+
     document.getElementById('redeem-btn').addEventListener('click', () => {
       const raw = document.getElementById('code-input').value.trim().toLowerCase().replace(/\s+/g, ' ');
       const msg = document.getElementById('code-msg');
+
+      if (raw === 'admin1234') {
+        prizes.forEach(p => collected.add(p.id));
+        saveCollected();
+        stats.coins = 9999;
+        saveStats(); updateHUD();
+        sfxSpecial(); spawnConfetti(42);
+        msg.style.color = '#246b38';
+        msg.textContent = 'Modo prueba activado: 39/39 y 9999 ⭐';
+        document.getElementById('code-input').value = '';
+        return;
+      }
+
       if (!raw || !(raw in SECRET_CODES)) { msg.style.color = '#b33b55'; msg.textContent = 'Ese código no es válido 😅'; return; }
       if (stats.usedCodes.includes(raw)) { msg.style.color = '#9e6b1a'; msg.textContent = 'Ya usaste este código antes 💕'; return; }
       const reward = SECRET_CODES[raw];
@@ -1499,36 +1605,93 @@
       document.getElementById('code-input').value = '';
     });
 
-    // --- Trivias ---
-    function renderTrivias() {
-      const list = document.getElementById('trivia-list'); list.innerHTML = '';
-      for (const t of TRIVIAS) {
-        const solved = stats.solvedTrivias.includes(t.id);
-        const box = document.createElement('div'); box.className = 'trivia-q';
-        const p = document.createElement('p'); p.textContent = solved ? `✅ ${t.q}` : t.q; box.appendChild(p);
-        const opts = document.createElement('div'); opts.className = 'trivia-opts';
-        t.opts.forEach((optText, idx) => {
-          const b = document.createElement('button'); b.className = 'opt-btn'; b.textContent = optText;
-          if (solved) {
-            b.disabled = true;
-            if (idx === t.ans) b.classList.add('correct');
-          } else {
-            b.addEventListener('click', () => {
-              if (idx === t.ans) {
-                b.classList.add('correct');
-                stats.solvedTrivias.push(t.id); stats.coins += 3; saveStats(); updateHUD();
-                sfxWin(); spawnConfetti(18); renderTrivias();
-              } else {
-                b.classList.add('wrong');
-              }
-            });
-          }
-          opts.appendChild(b);
-        });
-        box.appendChild(opts); list.appendChild(box);
+    // --- Trivia diaria (1 aleatoria a la vez, máximo 3 por día) ---
+    const triviaContainer = document.getElementById('trivia-container');
+    const triviaMsg = document.getElementById('trivia-msg');
+    const triviaNextBtn = document.getElementById('trivia-next-btn');
+    const triviaDailyStatus = document.getElementById('trivia-daily-status');
+
+    function showNextTrivia() {
+      ensureTriviaDay();
+      updateHUD();
+      triviaMsg.textContent = '';
+      triviaNextBtn.style.display = 'none';
+      const left = Math.max(0, 3 - stats.triviaCountToday);
+      triviaDailyStatus.textContent = `Te quedan ${left} pregunta${left === 1 ? '' : 's'} hoy`;
+
+      if (left <= 0) {
+        triviaContainer.innerHTML = `<div class="trivia-card"><p>Ya respondiste tus 3 preguntas de hoy 💕</p><div style="font-size:12.5px; color:#8c6472;">Vuelve mañana por más estrellas.</div></div>`;
+        return;
       }
+
+      const unsolved = TRIVIAS.filter(t => !stats.solvedTrivias.includes(t.id));
+      const pool = unsolved.length > 0 ? unsolved : TRIVIAS;
+      const t = pool[Math.floor(Math.random() * pool.length)];
+      const alreadyRewarded = stats.solvedTrivias.includes(t.id);
+
+      const card = document.createElement('div');
+      card.className = 'trivia-card';
+
+      const badge = document.createElement('div');
+      badge.className = 'trivia-badge' + (t.personal ? ' personal' : '');
+      badge.textContent = t.personal ? `Personal · +${t.reward} ⭐` : `General · +${t.reward} ⭐`;
+      card.appendChild(badge);
+
+      const qEl = document.createElement('p');
+      qEl.textContent = t.q;
+      card.appendChild(qEl);
+
+      const optsDiv = document.createElement('div');
+      optsDiv.className = 'trivia-opts';
+
+      let answered = false;
+      t.opts.forEach((optText, idx) => {
+        const b = document.createElement('button');
+        b.className = 'opt-btn';
+        b.textContent = optText;
+        b.addEventListener('click', () => {
+          if (answered) return;
+          answered = true;
+          stats.triviaCountToday += 1;
+
+          if (idx === t.ans) {
+            b.classList.add('correct');
+            if (!alreadyRewarded) {
+              stats.solvedTrivias.push(t.id);
+              stats.coins += t.reward;
+              triviaMsg.style.color = '#246b38';
+              triviaMsg.textContent = `¡Muy bien! Ganaste +${t.reward} ⭐`;
+            } else {
+              triviaMsg.style.color = '#246b38';
+              triviaMsg.textContent = '¡Correcta! (Esta ya la habías respondido antes 💕)';
+            }
+            sfxWin(); spawnConfetti(24);
+          } else {
+            b.classList.add('wrong');
+            optsDiv.children[t.ans].classList.add('correct');
+            triviaMsg.style.color = '#a64666';
+            triviaMsg.textContent = 'Tranqui, no pasa nada 💕 en la próxima seguro la sacas';
+            sfxWrong();
+          }
+
+          saveStats(); updateHUD();
+          const newLeft = Math.max(0, 3 - stats.triviaCountToday);
+          triviaDailyStatus.textContent = `Te quedan ${newLeft} pregunta${newLeft === 1 ? '' : 's'} hoy`;
+          if (newLeft > 0) triviaNextBtn.style.display = 'inline-block';
+        });
+        optsDiv.appendChild(b);
+      });
+
+      card.appendChild(optsDiv);
+      triviaContainer.innerHTML = '';
+      triviaContainer.appendChild(card);
     }
-    document.getElementById('trivia-btn').addEventListener('click', () => { renderTrivias(); document.getElementById('trivia-overlay').classList.add('active'); });
+
+    triviaNextBtn.addEventListener('click', showNextTrivia);
+    triviaBtn.addEventListener('click', () => {
+      showNextTrivia();
+      document.getElementById('trivia-overlay').classList.add('active');
+    });
   </script>
 </body>
 </html>
