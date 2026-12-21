@@ -97,7 +97,7 @@
     .machine-wrap {
       position: relative;
       width: 240px;
-      height: 326px;
+      height: 320px;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -119,18 +119,26 @@
 
     #machine-canvas {
       width: 240px;
-      height: 326px;
+      height: 320px;
       display: block;
+    }
+
+    .spin-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
     }
 
     #spin-btn {
       background: linear-gradient(180deg, #ff9ebb 0%, #ff6f99 100%);
       border: 3px solid #fff;
       color: #fff;
-      font-size: 15.5px;
+      font-size: 15px;
       font-weight: 700;
-      letter-spacing: 0.5px;
-      padding: 11px 32px;
+      letter-spacing: 0.4px;
+      padding: 11px 26px;
       border-radius: 999px;
       cursor: pointer;
       box-shadow: 0 8px 20px rgba(230, 102, 142, 0.35), 0 3px 0 #d94f7a;
@@ -138,6 +146,21 @@
     }
     #spin-btn:active { transform: translateY(2px) scale(0.97); }
     #spin-btn:disabled { opacity: 0.65; cursor: not-allowed; }
+
+    #luck-btn {
+      background: linear-gradient(180deg, #ffe08a 0%, #f5b942 100%);
+      border: 3px solid #fff;
+      color: #6e4500;
+      font-size: 13.5px;
+      font-weight: 800;
+      padding: 11px 18px;
+      border-radius: 999px;
+      cursor: pointer;
+      box-shadow: 0 8px 18px rgba(214, 152, 42, 0.3), 0 3px 0 #c98d1e;
+      transition: transform 0.15s ease, opacity 0.2s ease;
+    }
+    #luck-btn:active { transform: translateY(2px) scale(0.97); }
+    #luck-btn:disabled { opacity: 0.58; cursor: not-allowed; }
 
     .hint-small {
       font-size: 11.5px;
@@ -598,7 +621,7 @@
   <div class="app">
     <div class="top-bar">
       <button class="pill-btn" id="album-btn">📖 0 / 39</button>
-      <div class="pill-btn coin-pill" id="coin-display">🪙 10</div>
+      <div class="pill-btn coin-pill" id="coin-display">⭐ 10</div>
       <button class="pill-btn" id="sound-btn">🔊</button>
     </div>
 
@@ -616,8 +639,11 @@
       <canvas id="machine-canvas"></canvas>
     </div>
 
-    <button id="spin-btn">Girar (1 🪙) ✨</button>
-    <div class="hint-small" id="status-hint">Los repetidos te devuelven +1 🪙</div>
+    <div class="spin-row">
+      <button id="spin-btn">Girar gratis ✨</button>
+      <button id="luck-btn">🍀 Suerte x2.5 (3 ⭐)</button>
+    </div>
+    <div class="hint-small" id="status-hint">Repetidos dan +1 ⭐ · Suerte x2.5 garantiza premio nuevo</div>
   </div>
 
   <!-- Overlay Cápsula Grande -->
@@ -646,7 +672,7 @@
         <div class="washi-tape"></div>
         <div class="tags-row">
           <div class="prize-tag" id="prize-tag">Peluche</div>
-          <div class="prize-tag repeat" id="repeat-tag" style="display: none;">¡Repetido! +1 🪙</div>
+          <div class="prize-tag repeat" id="repeat-tag" style="display: none;">¡Repetido! +1 ⭐</div>
         </div>
         <div class="prize-title" id="prize-title">Hello Kitty</div>
         <div class="prize-message" id="prize-message">Mensaje...</div>
@@ -694,21 +720,21 @@
           <h3>🧸 Peluche al azar</h3>
           <p>Garantiza un peluche que aún no tengas (ruleta ciega).</p>
         </div>
-        <button class="buy-btn" id="buy-plush">5 🪙</button>
+        <button class="buy-btn" id="buy-plush">5 ⭐</button>
       </div>
       <div class="card-item">
         <div class="card-item-info">
           <h3>🎟️ Cupón / Misteriosa</h3>
           <p>Garantiza un cupón nuevo que aún no tengas.</p>
         </div>
-        <button class="buy-btn" id="buy-mystery">8 🪙</button>
+        <button class="buy-btn" id="buy-mystery">8 ⭐</button>
       </div>
       <div class="card-item">
         <div class="card-item-info">
           <h3>👑 Cofre Especial</h3>
           <p>Garantiza una pieza Especial rara que te falte.</p>
         </div>
-        <button class="buy-btn" id="buy-special">12 🪙</button>
+        <button class="buy-btn" id="buy-special">12 ⭐</button>
       </div>
       <div class="status-msg" id="shop-msg" style="color:#a64666;"></div>
     </div>
@@ -734,7 +760,7 @@
   <div class="modal-overlay" id="trivia-overlay">
     <div class="modal-box">
       <div class="modal-header">
-        <h2>Trivias (+3 🪙 c/u) ❓</h2>
+        <h2>Trivias (+3 ⭐ c/u) ❓</h2>
         <button class="modal-close" data-close="trivia-overlay">✕</button>
       </div>
       <div id="trivia-list" style="display:flex; flex-direction:column; gap:10px;"></div>
@@ -760,7 +786,7 @@
       { id: 'mystery_pink', tag: 'Misteriosa ✨', mystery: true, title: 'Cualquier petición', message: '"Vale por cualquier petición. Solo me dices y te lo cumpliré. ✨"', capsuleColor: '#ffb3d1' },
       { id: 'mystery_lavender', tag: 'Misteriosa 🌙', mystery: true, title: 'Dormidita pendiente', message: '"Vale por una dormidita pendiente, sin alarmas ni afán. 🌙"', capsuleColor: '#c9b8ff' },
       { id: 'mystery_sky', tag: 'Misteriosa 🤍', mystery: true, title: 'Día de mimos', message: '"Vale por un día donde yo te consienta todo lo que quieras: te escucho, te mimo y hacemos lo que tú digas. 🤍"', capsuleColor: '#b3e0ff' },
-      { id: 'mystery_wine', tag: 'Especial 🔥', mystery: true, special: true, title: 'Coito pendiente', message: '"Guardado para cuando estemos juntos... un coito pendiente sin afanes y rico. 🔥"', capsuleColor: '#d94c66' },
+      { id: 'mystery_wine', tag: 'Especial 🔥', mystery: true, special: true, spicy: true, title: 'Coito pendiente', message: '"Guardado para cuando estemos juntos... un coito pendiente sin afanes y rico. 🔥"', capsuleColor: '#d94c66' },
       { id: 'kitty_special', tag: 'Especial 👑', mystery: true, special: true, hasAudio: true, title: 'Hello Kitty Especial', message: '"Solo quería dejarte un pedacito extra de mí aquí guardado. Te quiero muchísimo, mi niña preciosa. 🎀💗"', capsuleColor: '#ffd166' },
 
       // --- 9 PELUCHES NUEVOS (incluye Fresa Especial) ---
@@ -779,19 +805,19 @@
       { id: 'c_chat', tag: 'Misteriosa 🍵', mystery: true, icon: '🍵', bg: '#ffead2', title: 'Charla libre', message: '"Vale por un rato pa hablar de cualquier bobada, reírnos o quedarnos callados un rato. 🍵"', capsuleColor: '#ffd4a3' },
       { id: 'c_gift', tag: 'Misteriosa 🎁', mystery: true, icon: '🎁', bg: '#f2f0ff', title: 'Detallito sin motivo', message: '"Vale por un detallito pequeño que te haga pensar en mí, solo porque sí. 🎁"', capsuleColor: '#d9d2ff' },
       { id: 'c_audio', tag: 'Misteriosa 🎧', mystery: true, icon: '🎧', bg: '#ffe3dc', title: 'Audio para dormir', message: '"Vale por un audio tranquilito contándote cualquier cosa pa que te duermas. 🎧"', capsuleColor: '#ffc4b5' },
-      { id: 'c_nofilter', tag: 'Misteriosa 💋', mystery: true, icon: '💋', bg: '#f5b8c7', title: 'Charla sin filtros', message: '"Vale por un rato hablando sin pena, diciendo lo que nos provoca y dejándonos llevar. 💋"', capsuleColor: '#e07a96' },
+      { id: 'c_nofilter', tag: 'Misteriosa 💋', mystery: true, spicy: true, icon: '💋', bg: '#f5b8c7', title: 'Charla sin filtros', message: '"Vale por un rato hablando sin pena, diciendo lo que nos provoca y dejándonos llevar. 💋"', capsuleColor: '#e07a96' },
       { id: 'c_pamper', tag: 'Misteriosa 💗', mystery: true, icon: '💗', bg: '#ffc7dc', title: 'Consentimiento', message: '"Vale por decirme cómo quieres que te consienta o te hable cuando te haga falta cariño. 💗"', capsuleColor: '#ff94b8' },
       { id: 'c_compliments', tag: 'Misteriosa 🍑', mystery: true, icon: '🍑', bg: '#ffe0cc', title: 'Cumplidos sin filtro', message: '"Vale por decirte sin filtro las cosas que me gustan de ti, pa que no se te olviden. 🍑💗"', capsuleColor: '#ffc299' },
-      { id: 'c_tor', tag: 'Misteriosa 🍇', mystery: true, icon: '🍇', bg: '#e6d4f7', title: 'Verdad o reto', message: '"Vale por unas rondas de verdad o reto, empezando tranqui y viendo hasta dónde llega. 🍇"', capsuleColor: '#cca8eb' },
-      { id: 'c_cuddles', tag: 'Misteriosa 🔥', mystery: true, icon: '🔥', bg: '#f5d0c5', title: 'Mimos pendientes', message: '"Guardado para cuando estemos juntos: empezamos con mimos tranquilos y terminamos donde nos provoque. ✨🔥"', capsuleColor: '#e6a593' },
+      { id: 'c_tor', tag: 'Misteriosa 🍇', mystery: true, spicy: true, icon: '🍇', bg: '#e6d4f7', title: 'Verdad o reto', message: '"Vale por unas rondas de verdad o reto, empezando tranqui y viendo hasta dónde llega. 🍇"', capsuleColor: '#cca8eb' },
+      { id: 'c_cuddles', tag: 'Misteriosa 🔥', mystery: true, spicy: true, icon: '🔥', bg: '#f5d0c5', title: 'Mimos pendientes', message: '"Guardado para cuando estemos juntos: empezamos con mimos tranquilos y terminamos donde nos provoque. ✨🔥"', capsuleColor: '#e6a593' },
       { id: 'c_lightday', tag: 'Especial ✨', mystery: true, special: true, icon: '✨', bg: '#cfe2ff', title: 'Día más liviano', message: '"Sin afanes ni promesas grandes, solo pasar un buen rato y ya. ✨"', capsuleColor: '#8fb8ff' },
 
       // --- 5 ESPECIALES EXTRA ---
       { id: 'sp_moon', tag: 'Especial 🌙', special: true, icon: '🌙', bg: '#dcd6f7', title: 'Luna de Plata', message: '"Por si te cuesta dormir, respira hondo y deja todo pa mañana. 🌙"', capsuleColor: '#b8b0f0' },
-      { id: 'sp_cherry', tag: 'Especial 🍒', mystery: true, special: true, icon: '🍒', bg: '#ffccd5', title: 'Cereza Picante', message: '"Guardado para cuando queramos subir el tono: tú dices el ritmo y yo te sigo. 🍒🔥"', capsuleColor: '#e63956' },
+      { id: 'sp_cherry', tag: 'Especial 🍒', mystery: true, special: true, spicy: true, icon: '🍒', bg: '#ffccd5', title: 'Cereza Picante', message: '"Guardado para cuando queramos subir el tono: tú dices el ritmo y yo te sigo. 🍒🔥"', capsuleColor: '#e63956' },
       { id: 'sp_crystal', tag: 'Especial 💎', special: true, icon: '💎', bg: '#d4f1ff', title: 'Corazón de Cristal', message: '"Pase lo que pase, igual valoro mucho cada rato que compartimos. 💎"', capsuleColor: '#99ddff' },
-      { id: 'sp_silk', tag: 'Especial 🔥', mystery: true, special: true, icon: '🔥', bg: '#f2b5c4', title: 'Seda Roja', message: '"Vale por una noche sin pena, provocándonos bonito hasta que nos dé sueño. 🔥"', capsuleColor: '#b5173d' },
-      { id: 'sp_crimson', tag: 'Especial 🔥', mystery: true, special: true, icon: '🌹', bg: '#f2c6cf', title: 'Noche sin afán', message: '"Guardado para un rato solo de los dos, con ganas, calma y sin mirar el reloj. 🔥"', capsuleColor: '#c92a49' }
+      { id: 'sp_silk', tag: 'Especial 🔥', mystery: true, special: true, spicy: true, icon: '🔥', bg: '#f2b5c4', title: 'Seda Roja', message: '"Vale por una noche sin pena, provocándonos bonito hasta que nos dé sueño. 🔥"', capsuleColor: '#b5173d' },
+      { id: 'sp_crimson', tag: 'Especial 🔥', mystery: true, special: true, spicy: true, icon: '🌹', bg: '#f2c6cf', title: 'Noche sin afán', message: '"Guardado para un rato solo de los dos, con ganas, calma y sin mirar el reloj. 🔥"', capsuleColor: '#c92a49' }
     ];
 
     // ============================================================
@@ -879,19 +905,39 @@
     function sfxWin() { playTone(523, 0.14, 'sine', 0.08, 0); playTone(659, 0.14, 'sine', 0.08, 0.08); playTone(784, 0.24, 'sine', 0.08, 0.16); }
     function sfxSpecial() { [523, 659, 784, 1046].forEach((f, i) => playTone(f, 0.24, 'triangle', 0.09, i * 0.09)); }
 
-    // Probabilidad 60% nuevo / 40% repetido
-    function rollPrize() {
+    // ============================================================
+    // 5. PROBABILIDADES (55% nuevo / 45% repetido en normal; Suerte x2.5 = 100% nuevo)
+    // ============================================================
+    function getPrizeWeight(p, progress, isLucky) {
+      let w = 1.0;
+      if (p.spicy) {
+        w = progress >= 0.5 ? 0.35 : 0.15;
+        if (isLucky) w *= 2.5;
+      } else if (p.special) {
+        w = progress >= 0.5 ? 0.60 : 0.30;
+        if (isLucky) w *= 2.5;
+      } else if (p.mystery) {
+        w = 0.75;
+      }
+      return w;
+    }
+
+    function rollPrize(isLucky = false) {
       const unowned = prizes.filter(p => !collected.has(p.id));
       const owned = prizes.filter(p => collected.has(p.id));
       if (unowned.length === 0) {
         return { prize: prizes[Math.floor(Math.random() * prizes.length)], isRepeat: true };
       }
-      const pickNew = owned.length === 0 || Math.random() < 0.60;
-      if (!pickNew) {
-        return { prize: owned[Math.floor(Math.random() * owned.length)], isRepeat: true };
+
+      if (!isLucky) {
+        const pickNew = owned.length === 0 || Math.random() < 0.55;
+        if (!pickNew) {
+          return { prize: owned[Math.floor(Math.random() * owned.length)], isRepeat: true };
+        }
       }
+
       const progress = collected.size / prizes.length;
-      const weights = unowned.map(p => p.special ? (progress < 0.35 ? 0.28 : (progress < 0.65 ? 0.65 : 1.2)) : 1.0);
+      const weights = unowned.map(p => getPrizeWeight(p, progress, isLucky));
       const total = weights.reduce((a, b) => a + b, 0);
       let r = Math.random() * total;
       for (let i = 0; i < unowned.length; i++) {
@@ -902,7 +948,7 @@
     }
 
     // ============================================================
-    // 5. FONDO Y CONFETI
+    // 6. FONDO Y CONFETI
     // ============================================================
     const bgCanvas = document.getElementById('bg-canvas');
     const bgCtx = bgCanvas.getContext('2d');
@@ -980,22 +1026,22 @@
     animateBg();
 
     // ============================================================
-    // 6. MÁQUINA GACHAPON
+    // 7. MÁQUINA GACHAPON
     // ============================================================
     const mCanvas = document.getElementById('machine-canvas');
     const mCtx = mCanvas.getContext('2d');
     const mDpr = Math.min(window.devicePixelRatio || 1, 2);
-    mCanvas.width = 240 * mDpr; mCanvas.height = 326 * mDpr;
+    mCanvas.width = 240 * mDpr; mCanvas.height = 320 * mDpr;
     mCtx.setTransform(mDpr, 0, 0, mDpr, 0, 0);
 
     let knobAngle = 0, isSpinning = false, dropBall = null;
     const balls = [
-      { ox: 80, oy: 138, r: 20, c: '#ff9ebb', p: 0 },
-      { ox: 120, oy: 146, r: 21, c: '#ffd166', p: 1 },
-      { ox: 160, oy: 136, r: 20, c: '#bce4ff', p: 2 },
-      { ox: 96, oy: 108, r: 20, c: '#e2d4f5', p: 3 },
-      { ox: 144, oy: 110, r: 20, c: '#f7c59f', p: 4 },
-      { ox: 120, oy: 84, r: 19, c: '#d94c66', p: 5 }
+      { ox: 80, oy: 136, r: 20, c: '#ff9ebb', p: 0 },
+      { ox: 120, oy: 144, r: 21, c: '#ffd166', p: 1 },
+      { ox: 160, oy: 134, r: 20, c: '#bce4ff', p: 2 },
+      { ox: 96, oy: 106, r: 20, c: '#e2d4f5', p: 3 },
+      { ox: 144, oy: 108, r: 20, c: '#f7c59f', p: 4 },
+      { ox: 120, oy: 82, r: 19, c: '#d94c66', p: 5 }
     ];
 
     function drawCapsule(ctx, x, y, r, topColor) {
@@ -1010,40 +1056,40 @@
     }
 
     function drawMachine() {
-      mCtx.clearRect(0, 0, 240, 326);
+      mCtx.clearRect(0, 0, 240, 320);
       const outline = '#754b58';
       mCtx.fillStyle = 'rgba(180,100,128,0.2)';
-      mCtx.beginPath(); mCtx.ellipse(120, 312, 88, 11, 0, 0, Math.PI * 2); mCtx.fill();
+      mCtx.beginPath(); mCtx.ellipse(120, 306, 88, 11, 0, 0, Math.PI * 2); mCtx.fill();
       mCtx.fillStyle = 'rgba(255,255,255,0.58)'; mCtx.strokeStyle = outline; mCtx.lineWidth = 3.8;
-      mCtx.beginPath(); mCtx.roundRect(38, 30, 164, 152, 62); mCtx.fill(); mCtx.stroke();
+      mCtx.beginPath(); mCtx.roundRect(38, 28, 164, 150, 62); mCtx.fill(); mCtx.stroke();
       for (const b of balls) {
         const jx = isSpinning ? Math.sin(bgTime * 28 + b.p * 2) * 12 : 0;
         const jy = isSpinning ? Math.cos(bgTime * 24 + b.p * 1.7) * 10 : 0;
         drawCapsule(mCtx, b.ox + jx, b.oy + jy, b.r, b.c);
       }
       mCtx.fillStyle = 'rgba(255,255,255,0.45)';
-      mCtx.beginPath(); mCtx.ellipse(76, 74, 14, 32, 0.35, 0, Math.PI * 2); mCtx.fill();
+      mCtx.beginPath(); mCtx.ellipse(76, 72, 14, 32, 0.35, 0, Math.PI * 2); mCtx.fill();
       mCtx.fillStyle = '#ff9ebb'; mCtx.strokeStyle = outline; mCtx.lineWidth = 3.8;
-      mCtx.beginPath(); mCtx.roundRect(54, 12, 132, 26, 13); mCtx.fill(); mCtx.stroke();
-      drawMiniHeart(mCtx, 120, 19, 8, '#fff', 0.95);
-      const bg = mCtx.createLinearGradient(42, 174, 198, 306);
+      mCtx.beginPath(); mCtx.roundRect(54, 10, 132, 26, 13); mCtx.fill(); mCtx.stroke();
+      drawMiniHeart(mCtx, 120, 17, 8, '#fff', 0.95);
+      const bg = mCtx.createLinearGradient(42, 170, 198, 302);
       bg.addColorStop(0, '#ffb0c8'); bg.addColorStop(1, '#ff7da4');
-      mCtx.fillStyle = bg; mCtx.beginPath(); mCtx.roundRect(42, 168, 156, 140, 22); mCtx.fill(); mCtx.stroke();
-      mCtx.fillStyle = '#fff5f8'; mCtx.beginPath(); mCtx.roundRect(56, 180, 128, 56, 15); mCtx.fill(); mCtx.stroke();
-      mCtx.save(); mCtx.translate(120, 208); mCtx.rotate(knobAngle);
+      mCtx.fillStyle = bg; mCtx.beginPath(); mCtx.roundRect(42, 164, 156, 138, 22); mCtx.fill(); mCtx.stroke();
+      mCtx.fillStyle = '#fff5f8'; mCtx.beginPath(); mCtx.roundRect(56, 176, 128, 56, 15); mCtx.fill(); mCtx.stroke();
+      mCtx.save(); mCtx.translate(120, 204); mCtx.rotate(knobAngle);
       mCtx.fillStyle = '#fff'; mCtx.strokeStyle = outline; mCtx.lineWidth = 3.2;
       mCtx.beginPath(); mCtx.arc(0, 0, 20, 0, Math.PI * 2); mCtx.fill(); mCtx.stroke();
       mCtx.fillStyle = '#ff7da4'; mCtx.beginPath(); mCtx.roundRect(-18, -5.5, 36, 11, 5.5); mCtx.fill(); mCtx.stroke();
       mCtx.restore();
-      mCtx.fillStyle = '#754b58'; mCtx.beginPath(); mCtx.roundRect(76, 250, 88, 44, 13); mCtx.fill();
-      mCtx.fillStyle = 'rgba(255,255,255,0.16)'; mCtx.beginPath(); mCtx.roundRect(80, 254, 80, 18, 9); mCtx.fill();
+      mCtx.fillStyle = '#754b58'; mCtx.beginPath(); mCtx.roundRect(76, 246, 88, 44, 13); mCtx.fill();
+      mCtx.fillStyle = 'rgba(255,255,255,0.16)'; mCtx.beginPath(); mCtx.roundRect(80, 250, 80, 18, 9); mCtx.fill();
       if (dropBall) drawCapsule(mCtx, 120, dropBall.y, 18, dropBall.color);
       requestAnimationFrame(drawMachine);
     }
     drawMachine();
 
     // ============================================================
-    // 7. DIBUJO DE PELUCHES / ICONOS
+    // 8. DIBUJO DE PELUCHES / ICONOS
     // ============================================================
     function drawMiniEnvelope(ctx, x, y, color = '#fffaf5') {
       ctx.save(); ctx.translate(x, y); ctx.fillStyle = color; ctx.strokeStyle = '#754b58'; ctx.lineWidth = 2.6;
@@ -1147,7 +1193,6 @@
         ctx.beginPath(); ctx.moveTo(-10, -40); ctx.lineTo(-6, -28); ctx.moveTo(0, -42); ctx.lineTo(0, -28); ctx.moveTo(10, -40); ctx.lineTo(6, -28); ctx.stroke();
         ctx.fillStyle = '#4a3f3b'; ctx.beginPath(); ctx.arc(-18, -10, 5.2, 0, Math.PI * 2); ctx.arc(18, -10, 5.2, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = '#d98c8c'; ctx.beginPath(); ctx.ellipse(0, 0, 5, 3.6, 0, 0, Math.PI * 2); ctx.fill();
-        // Collar blanco de Kira
         ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 6.5; ctx.beginPath(); ctx.arc(0, 12, 24, 0.25, Math.PI - 0.25); ctx.stroke();
         if (withEnvelope) drawMiniEnvelope(ctx, 0, 54);
       } else if (id === 'cat_tabby') {
@@ -1182,13 +1227,14 @@
     }
 
     // ============================================================
-    // 8. UI, MONEDAS, DIARIO, CÓDIGOS, TRIVIA, TIENDA Y ÁLBUM
+    // 9. UI, MONEDAS, DIARIO, CÓDIGOS, TRIVIA, TIENDA Y ÁLBUM
     // ============================================================
     const albumBtn = document.getElementById('album-btn');
     const coinDisplay = document.getElementById('coin-display');
     const soundBtn = document.getElementById('sound-btn');
     const dailyBtn = document.getElementById('daily-btn');
     const spinBtn = document.getElementById('spin-btn');
+    const luckBtn = document.getElementById('luck-btn');
     const machineWrap = document.getElementById('machine-wrap');
     const statusHint = document.getElementById('status-hint');
 
@@ -1216,11 +1262,12 @@
 
     function updateHUD() {
       albumBtn.textContent = `📖 ${collected.size} / ${prizes.length}`;
-      coinDisplay.textContent = `🪙 ${stats.coins}`;
+      coinDisplay.textContent = `⭐ ${stats.coins}`;
       soundBtn.textContent = stats.muted ? '🔇' : '🔊';
       const claimed = stats.lastDaily === todayKey();
       dailyBtn.textContent = claimed ? '🎁 Diario ✓' : '🎁 Diario +5';
       dailyBtn.style.opacity = claimed ? '0.65' : '1';
+      luckBtn.disabled = isSpinning || stats.coins < 3;
       document.getElementById('buy-plush').disabled = stats.coins < 5;
       document.getElementById('buy-mystery').disabled = stats.coins < 8;
       document.getElementById('buy-special').disabled = stats.coins < 12;
@@ -1231,13 +1278,13 @@
 
     dailyBtn.addEventListener('click', () => {
       if (stats.lastDaily === todayKey()) {
-        statusHint.textContent = 'Ya reclamaste las +5 monedas de hoy 💕 vuelve mañana';
+        statusHint.textContent = 'Ya reclamaste las +5 ⭐ de hoy 💕 vuelve mañana';
         return;
       }
       stats.lastDaily = todayKey();
       stats.coins += 5;
       saveStats(); updateHUD(); sfxWin(); spawnConfetti(22);
-      statusHint.textContent = '¡Reclamaste +5 monedas diarias! 🎁';
+      statusHint.textContent = '¡Reclamaste +5 ⭐ diarias! 🎁';
     });
 
     function stopAudio() {
@@ -1301,20 +1348,23 @@
       }, 940);
     }
 
-    function spin() {
+    function spin(isLucky = false) {
       if (isSpinning) return;
-      if (stats.coins < 1) {
-        statusHint.textContent = 'Sin monedas 😅 Usa Diario, Códigos o Trivias';
-        return;
+      if (isLucky) {
+        if (stats.coins < 3) {
+          statusHint.textContent = 'Necesitas 3 ⭐ para la Tirada con suerte';
+          return;
+        }
+        stats.coins -= 3;
       }
-      stats.coins -= 1;
       stats.spins += 1;
-      saveStats(); updateHUD();
+      saveStats();
 
       isSpinning = true;
       spinBtn.disabled = true;
+      luckBtn.disabled = true;
       machineWrap.classList.add('shaking');
-      const { prize, isRepeat } = rollPrize();
+      const { prize, isRepeat } = rollPrize(isLucky);
 
       let step = 0;
       const timer = setInterval(() => {
@@ -1323,13 +1373,13 @@
         if (step >= 20) {
           clearInterval(timer);
           machineWrap.classList.remove('shaking');
-          dropBall = { y: 222, vy: 2, color: prize.capsuleColor };
+          dropBall = { y: 218, vy: 2, color: prize.capsuleColor };
           const dropTimer = setInterval(() => {
             dropBall.y += dropBall.vy; dropBall.vy += 1.1;
-            if (dropBall.y >= 274) {
-              dropBall.y = 274; clearInterval(dropTimer);
+            if (dropBall.y >= 270) {
+              dropBall.y = 270; clearInterval(dropTimer);
               setTimeout(() => {
-                isSpinning = false; spinBtn.disabled = false; dropBall = null;
+                isSpinning = false; spinBtn.disabled = false; dropBall = null; updateHUD();
                 openCapsuleAnimation(prize, isRepeat);
               }, 220);
             }
@@ -1338,9 +1388,10 @@
       }, 38);
     }
 
-    spinBtn.addEventListener('click', spin);
+    spinBtn.addEventListener('click', () => spin(false));
+    luckBtn.addEventListener('click', () => spin(true));
     document.getElementById('close-btn').addEventListener('click', () => { stopAudio(); prizeOverlay.classList.remove('active'); });
-    document.getElementById('again-btn').addEventListener('click', () => { stopAudio(); prizeOverlay.classList.remove('active'); setTimeout(spin, 240); });
+    document.getElementById('again-btn').addEventListener('click', () => { stopAudio(); prizeOverlay.classList.remove('active'); setTimeout(() => spin(false), 240); });
     prizeOverlay.addEventListener('click', (e) => { if (e.target === prizeOverlay) { stopAudio(); prizeOverlay.classList.remove('active'); } });
 
     // --- Modales ---
@@ -1405,7 +1456,7 @@
     function runBlindRoulette(pool, cost) {
       const shopMsg = document.getElementById('shop-msg');
       if (pool.length === 0) { shopMsg.textContent = '¡Ya tienes todos los premios de esta categoría! 💕'; return; }
-      if (stats.coins < cost) { shopMsg.textContent = 'No te alcanzan las monedas todavía 😅'; return; }
+      if (stats.coins < cost) { shopMsg.textContent = 'No te alcanzan las ⭐ todavía 😅'; return; }
       stats.coins -= cost; saveStats(); updateHUD();
       document.getElementById('shop-overlay').classList.remove('active');
 
@@ -1444,7 +1495,7 @@
       const reward = SECRET_CODES[raw];
       stats.usedCodes.push(raw); stats.coins += reward; saveStats(); updateHUD();
       sfxWin(); spawnConfetti(26);
-      msg.style.color = '#246b38'; msg.textContent = `¡Genial! Ganaste +${reward} 🪙`;
+      msg.style.color = '#246b38'; msg.textContent = `¡Genial! Ganaste +${reward} ⭐`;
       document.getElementById('code-input').value = '';
     });
 
