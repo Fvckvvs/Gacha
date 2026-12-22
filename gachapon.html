@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Máquina de Abrazos 🎀</title>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🧸</text></svg>" />
+  <title>Gachapón 🎀</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎀</text></svg>" />
   <style>
     * {
       margin: 0;
@@ -14,13 +14,73 @@
       user-select: none;
     }
 
+    :root {
+      --bg1: #fff5f8;
+      --bg2: #ffe6ef;
+      --bg3: #ffdbe8;
+      --accent: #ff7da4;
+      --accent-dark: #d94f7a;
+      --text: #6e4553;
+      --title: #a64666;
+      --card: #fffaf5;
+      --border: #f7c7d6;
+    }
+
+    body.skin-pastel {
+      --bg1: #fdf4ff;
+      --bg2: #f3e8ff;
+      --bg3: #e0f2fe;
+      --accent: #c084fc;
+      --accent-dark: #9333ea;
+      --text: #4c1d95;
+      --title: #7e22ce;
+      --border: #d8b4fe;
+    }
+
+    body.skin-night {
+      --bg1: #1f172a;
+      --bg2: #2e1f3d;
+      --bg3: #1b2845;
+      --accent: #f472b6;
+      --accent-dark: #db2777;
+      --text: #f3e8ff;
+      --title: #fbcfe8;
+      --card: #2c2038;
+      --border: #6d28d9;
+    }
+
+    body.skin-gold {
+      --bg1: #fffbeb;
+      --bg2: #fef3c7;
+      --bg3: #fde68a;
+      --accent: #f59e0b;
+      --accent-dark: #b45309;
+      --text: #78350f;
+      --title: #92400e;
+      --card: #fffdf5;
+      --border: #fcd34d;
+    }
+
+    body.skin-kitty {
+      --bg1: #fff0f5;
+      --bg2: #ffe0ec;
+      --bg3: #ffc2da;
+      --accent: #ff4d88;
+      --accent-dark: #cc004c;
+      --text: #661938;
+      --title: #b30047;
+      --card: #fffafb;
+      --border: #ff85b3;
+    }
+
     html, body {
       width: 100vw;
       height: 100vh;
       overflow: hidden;
-      background: linear-gradient(160deg, #fff5f8 0%, #ffe6ef 52%, #ffdbe8 100%);
+      background: linear-gradient(160deg, var(--bg1) 0%, var(--bg2) 52%, var(--bg3) 100%);
       font-family: 'Quicksand', 'Nunito', system-ui, -apple-system, sans-serif;
-      color: #6e4553;
+      color: var(--text);
+      transition: background 0.4s ease;
     }
 
     #bg-canvas, #confetti-canvas {
@@ -31,7 +91,7 @@
       pointer-events: none;
     }
     #bg-canvas { z-index: 0; }
-    #confetti-canvas { z-index: 45; }
+    #confetti-canvas { z-index: 60; }
 
     .app {
       position: relative;
@@ -42,13 +102,13 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 12px 14px 18px;
-      gap: 8px;
+      padding: 10px 12px 14px;
+      gap: 6px;
     }
 
     .top-bar {
       width: 100%;
-      max-width: 370px;
+      max-width: 390px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -59,14 +119,14 @@
       display: inline-flex;
       align-items: center;
       gap: 4px;
-      background: rgba(255, 255, 255, 0.92);
-      border: 1.8px solid rgba(255, 165, 193, 0.85);
+      background: rgba(255, 255, 255, 0.94);
+      border: 1.8px solid var(--border);
       color: #a64666;
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 700;
-      padding: 6px 11px;
+      padding: 5px 10px;
       border-radius: 999px;
-      box-shadow: 0 4px 10px rgba(214, 118, 149, 0.16);
+      box-shadow: 0 4px 10px rgba(214, 118, 149, 0.14);
       cursor: pointer;
       transition: transform 0.15s ease;
     }
@@ -78,17 +138,24 @@
       color: #9e6b1a;
     }
 
-    .header { text-align: center; }
+    .comp-btn {
+      background: linear-gradient(90deg, #ffe066, #ffb3c6);
+      border-color: #f59e0b;
+      color: #7c2d12;
+      animation: pulseTap 1.6s ease-in-out infinite;
+    }
+
+    .header { text-align: center; width: 100%; max-width: 390px; }
     .header h1 {
-      font-size: 21px;
-      font-weight: 700;
-      color: #a64666;
-      text-shadow: 0 2px 0 rgba(255, 255, 255, 0.85);
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--title);
+      text-shadow: 0 2px 0 rgba(255, 255, 255, 0.7);
     }
 
     .sub-actions {
       display: flex;
-      gap: 6px;
+      gap: 5px;
       justify-content: center;
       margin-top: 6px;
       flex-wrap: wrap;
@@ -96,8 +163,8 @@
 
     .machine-wrap {
       position: relative;
-      width: 240px;
-      height: 320px;
+      width: 224px;
+      height: 296px;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -118,61 +185,59 @@
     }
 
     #machine-canvas {
-      width: 240px;
-      height: 320px;
+      width: 224px;
+      height: 296px;
       display: block;
     }
 
     .spin-row {
       display: flex;
-      gap: 8px;
+      gap: 7px;
       align-items: center;
       justify-content: center;
       flex-wrap: wrap;
     }
 
-    #spin-btn {
-      background: linear-gradient(180deg, #ff9ebb 0%, #ff6f99 100%);
-      border: 3px solid #fff;
+    .btn-spin {
+      background: linear-gradient(180deg, #ff9ebb 0%, var(--accent) 100%);
+      border: 2.5px solid #fff;
       color: #fff;
-      font-size: 15px;
-      font-weight: 700;
-      letter-spacing: 0.4px;
-      padding: 11px 26px;
-      border-radius: 999px;
-      cursor: pointer;
-      box-shadow: 0 8px 20px rgba(230, 102, 142, 0.35), 0 3px 0 #d94f7a;
-      transition: transform 0.15s ease, opacity 0.2s ease;
-    }
-    #spin-btn:active { transform: translateY(2px) scale(0.97); }
-    #spin-btn:disabled { opacity: 0.65; cursor: not-allowed; }
-
-    #luck-btn {
-      background: linear-gradient(180deg, #ffe08a 0%, #f5b942 100%);
-      border: 3px solid #fff;
-      color: #6e4500;
       font-size: 13.5px;
       font-weight: 800;
-      padding: 11px 18px;
+      padding: 10px 18px;
       border-radius: 999px;
       cursor: pointer;
-      box-shadow: 0 8px 18px rgba(214, 152, 42, 0.3), 0 3px 0 #c98d1e;
+      box-shadow: 0 7px 18px rgba(230, 102, 142, 0.32), 0 3px 0 var(--accent-dark);
       transition: transform 0.15s ease, opacity 0.2s ease;
     }
-    #luck-btn:active { transform: translateY(2px) scale(0.97); }
-    #luck-btn:disabled { opacity: 0.58; cursor: not-allowed; }
+    .btn-spin:active { transform: translateY(2px) scale(0.97); }
+    .btn-spin:disabled { opacity: 0.58; cursor: not-allowed; }
 
-    .hint-small {
-      font-size: 11.5px;
-      color: rgba(166, 70, 102, 0.72);
-      text-align: center;
+    .btn-spin.gold {
+      background: linear-gradient(180deg, #ffe08a 0%, #f5b942 100%);
+      color: #6e4500;
+      box-shadow: 0 7px 16px rgba(214, 152, 42, 0.28), 0 3px 0 #c98d1e;
     }
 
-    /* ============ OVERLAY DE CÁPSULA GRANDE ============ */
+    .btn-spin.rare {
+      background: linear-gradient(180deg, #a78bfa 0%, #7c3aed 100%);
+      color: #fff;
+      box-shadow: 0 7px 16px rgba(124, 58, 237, 0.28), 0 3px 0 #5b21b6;
+    }
+
+    .hint-small {
+      font-size: 11px;
+      color: var(--title);
+      opacity: 0.85;
+      text-align: center;
+      max-width: 360px;
+    }
+
+    /* ============ CÁPSULA GRANDE ============ */
     #capsule-overlay {
       position: fixed;
       inset: 0;
-      background: rgba(94, 46, 65, 0.45);
+      background: rgba(94, 46, 65, 0.48);
       backdrop-filter: blur(7px);
       -webkit-backdrop-filter: blur(7px);
       display: flex;
@@ -181,15 +246,11 @@
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.25s ease;
-      z-index: 28;
+      z-index: 38;
     }
     #capsule-overlay.active { opacity: 1; pointer-events: auto; }
 
-    .big-capsule {
-      position: relative;
-      width: 130px;
-      height: 130px;
-    }
+    .big-capsule { position: relative; width: 130px; height: 130px; }
     .big-capsule.wobble { animation: capWobble 0.45s ease-in-out; }
     @keyframes capWobble {
       0%, 100% { transform: scale(1) rotate(0deg); }
@@ -210,29 +271,29 @@
     .big-capsule.split .cap-top { transform: translateY(-48px) rotate(-18deg); opacity: 0; }
     .big-capsule.split .cap-bottom { transform: translateY(48px) rotate(18deg); opacity: 0; }
 
-    /* ============ OVERLAY DE PREMIO ============ */
+    /* ============ OVERLAY DE PREMIO (NO SE DESLIZA) ============ */
     #prize-overlay {
       position: fixed;
       inset: 0;
-      background: rgba(94, 46, 65, 0.42);
+      background: rgba(94, 46, 65, 0.48);
       backdrop-filter: blur(8px);
       -webkit-backdrop-filter: blur(8px);
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 20px;
+      padding: 16px;
       opacity: 0;
       pointer-events: none;
-      transition: opacity 0.35s ease;
-      z-index: 30;
+      transition: opacity 0.3s ease;
+      z-index: 44;
     }
     #prize-overlay.active { opacity: 1; pointer-events: auto; }
 
     .prize-stage {
       position: relative;
       width: 100%;
-      max-width: 350px;
-      min-height: 320px;
+      max-width: 355px;
+      min-height: 310px;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -241,44 +302,43 @@
 
     #tap-prompt {
       margin-top: 8px;
-      background: rgba(255, 255, 255, 0.94);
+      background: rgba(255, 255, 255, 0.95);
       border: 1.5px solid #f7c7d6;
       color: #a64666;
       font-size: 13px;
       font-weight: 700;
       padding: 8px 18px;
       border-radius: 999px;
-      box-shadow: 0 6px 16px rgba(120, 52, 76, 0.16);
       animation: pulseTap 1.6s ease-in-out infinite;
     }
     @keyframes pulseTap {
       0%, 100% { transform: scale(1); }
       50% { transform: scale(1.05); }
     }
-    .prize-stage.opened #tap-prompt { opacity: 0; pointer-events: none; }
+    .prize-stage.opened #tap-prompt { opacity: 0; pointer-events: none; display: none; }
 
     #plush-canvas {
       position: relative;
       z-index: 5;
-      width: 220px;
-      height: 210px;
+      width: 210px;
+      height: 200px;
       cursor: pointer;
-      filter: drop-shadow(0 12px 18px rgba(130, 62, 86, 0.26));
+      filter: drop-shadow(0 12px 18px rgba(130, 62, 86, 0.28));
       animation: wiggleWait 1.5s ease-in-out infinite;
-      transition: all 0.52s cubic-bezier(0.34, 1.56, 0.64, 1);
+      transition: all 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
     @keyframes wiggleWait {
       0%, 100% { transform: translateY(0) rotate(0deg) scale(1); }
-      25% { transform: translateY(-8px) rotate(-3deg) scale(1.03); }
+      25% { transform: translateY(-7px) rotate(-3deg) scale(1.03); }
       50% { transform: translateY(-2px) rotate(2.5deg) scale(1); }
-      75% { transform: translateY(-7px) rotate(-2deg) scale(1.03); }
+      75% { transform: translateY(-6px) rotate(-2deg) scale(1.03); }
     }
     .prize-stage.opened #plush-canvas {
       position: absolute;
-      right: -14px;
-      bottom: -18px;
-      width: 96px;
-      height: 92px;
+      right: -10px;
+      bottom: -14px;
+      width: 90px;
+      height: 86px;
       cursor: default;
       animation: floatMini 2.6s ease-in-out infinite;
     }
@@ -292,15 +352,16 @@
       z-index: 2;
       width: 100%;
       background: #fffaf5;
+      color: #6b4351;
       border: 2px solid #f7c7d6;
       border-radius: 22px;
-      padding: 26px 24px 22px;
+      padding: 24px 20px 20px;
       text-align: center;
-      box-shadow: 0 18px 36px rgba(120, 52, 76, 0.22), inset 0 0 18px rgba(255, 224, 234, 0.45);
+      box-shadow: 0 18px 36px rgba(120, 52, 76, 0.24);
       opacity: 0;
-      transform: scale(0.75) translateY(20px);
+      transform: scale(0.75) translateY(18px);
       pointer-events: none;
-      transition: opacity 0.4s ease, transform 0.46s cubic-bezier(0.34, 1.56, 0.64, 1);
+      transition: opacity 0.35s ease, transform 0.42s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
     .prize-stage.opened .letter-card {
       position: relative;
@@ -316,63 +377,59 @@
       transform: translateX(-50%) rotate(-2deg);
       width: 86px;
       height: 22px;
-      background: rgba(255, 182, 204, 0.85);
+      background: rgba(255, 182, 204, 0.88);
       border-radius: 3px;
     }
 
-    .tags-row {
-      display: flex;
-      justify-content: center;
-      gap: 6px;
-      flex-wrap: wrap;
-      margin-bottom: 8px;
-    }
+    .tags-row { display: flex; justify-content: center; gap: 5px; flex-wrap: wrap; margin-bottom: 8px; }
     .prize-tag {
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 1px;
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.6px;
       text-transform: uppercase;
-      color: #c2577c;
-      background: #ffe8ef;
-      padding: 4px 11px;
+      color: #6e4553;
+      background: #f3e5ea;
+      padding: 3px 10px;
       border-radius: 999px;
     }
-    .prize-tag.mystery { background: linear-gradient(90deg, #fff3c4, #ffe0f0); color: #a86b1d; border: 1px solid #f2cf7e; }
-    .prize-tag.special { background: linear-gradient(90deg, #ffd6dc, #ffb3c1); color: #8f1d35; border: 1px solid #e06377; }
-    .prize-tag.repeat { background: #f0e8ff; color: #7c52b3; border: 1px solid #d5c2f5; }
+    .prize-tag.rare { background: #e0f2fe; color: #0369a1; border: 1px solid #7dd3fc; }
+    .prize-tag.epic { background: #f3e8ff; color: #7e22ce; border: 1px solid #d8b4fe; }
+    .prize-tag.special { background: linear-gradient(90deg, #ffe0ea, #fff0c2); color: #9d174d; border: 1px solid #f472b6; }
+    .prize-tag.exclusive { background: linear-gradient(90deg, #fef08a, #fde047); color: #854d0e; border: 1px solid #eab308; }
+    .prize-tag.repeat { background: #ede9fe; color: #6d28d9; border: 1px solid #c4b5fd; }
 
-    .prize-title { font-size: 19px; font-weight: 700; color: #8f3a58; margin-bottom: 10px; }
+    .prize-title { font-size: 19px; font-weight: 800; color: #8f3a58; margin-bottom: 8px; }
     .prize-message {
       font-family: 'Georgia', serif;
       font-style: italic;
-      font-size: 15px;
-      line-height: 1.56;
+      font-size: 14.5px;
+      line-height: 1.5;
       color: #6b4351;
-      margin-bottom: 14px;
-      padding-right: 14px;
+      margin-bottom: 12px;
+      padding-right: 10px;
     }
 
     #audio-btn {
       display: none;
-      margin: 0 auto 14px;
+      margin: 0 auto 10px;
       background: linear-gradient(90deg, #ffe0ea, #fff0c2);
       border: 1.8px solid #f5b8cb;
       color: #9e3f5f;
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 700;
-      padding: 8px 18px;
+      padding: 7px 16px;
       border-radius: 999px;
       cursor: pointer;
     }
 
-    .prize-actions { display: flex; gap: 10px; justify-content: flex-start; padding-left: 4px; }
+    .prize-actions { display: flex; gap: 7px; justify-content: flex-start; flex-wrap: wrap; padding-left: 2px; }
     .btn-secondary {
       background: #ffeaf0;
       border: 1.5px solid #f4b7ca;
       color: #a64666;
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 700;
-      padding: 9px 16px;
+      padding: 8px 13px;
       border-radius: 999px;
       cursor: pointer;
     }
@@ -380,49 +437,60 @@
       background: linear-gradient(180deg, #ff9ebb 0%, #ff6f99 100%);
       border: none;
       color: #fff;
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 700;
-      padding: 9px 18px;
+      padding: 8px 14px;
       border-radius: 999px;
       cursor: pointer;
-      box-shadow: 0 6px 14px rgba(230, 102, 142, 0.3);
+      box-shadow: 0 5px 12px rgba(230, 102, 142, 0.28);
+    }
+    .btn-share {
+      background: linear-gradient(180deg, #86efac, #22c55e);
+      border: none;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 8px 13px;
+      border-radius: 999px;
+      cursor: pointer;
     }
 
     /* ============ MODALES ============ */
     .modal-overlay {
       position: fixed;
       inset: 0;
-      background: rgba(94, 46, 65, 0.45);
+      background: rgba(94, 46, 65, 0.48);
       backdrop-filter: blur(8px);
       -webkit-backdrop-filter: blur(8px);
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 14px;
+      padding: 12px;
       opacity: 0;
       pointer-events: none;
-      transition: opacity 0.26s ease;
+      transition: opacity 0.24s ease;
       z-index: 40;
     }
     .modal-overlay.active { opacity: 1; pointer-events: auto; }
 
     .modal-box {
       width: 100%;
-      max-width: 400px;
-      max-height: 85vh;
+      max-width: 410px;
+      max-height: 88vh;
       background: #fff9fb;
+      color: #6e4553;
       border: 2.5px solid #f7c7d6;
-      border-radius: 26px;
-      padding: 18px 16px;
+      border-radius: 24px;
+      padding: 16px 14px;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 9px;
       box-shadow: 0 20px 44px rgba(100, 42, 65, 0.28);
       overflow-y: auto;
     }
 
     .modal-header { display: flex; align-items: center; justify-content: space-between; }
-    .modal-header h2 { font-size: 18px; color: #9e3f5f; }
+    .modal-header h2 { font-size: 17px; color: #9e3f5f; }
     .modal-close {
       background: #ffe8ef;
       border: 1.5px solid #f4b7ca;
@@ -434,7 +502,114 @@
       cursor: pointer;
     }
 
-    .progress-wrap { background: #f5e2e9; border-radius: 999px; height: 12px; overflow: hidden; }
+    /* Perfil tipo Discord */
+    .profile-card {
+      background: linear-gradient(135deg, #ffeaf2, #fff5e6);
+      border: 2px solid #f7c7d6;
+      border-radius: 18px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .avatar-wrap {
+      position: relative;
+      width: 62px;
+      height: 62px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .avatar-circle {
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      background: #fff;
+      border: 3px solid #ff9ebb;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .avatar-circle canvas { width: 52px; height: 50px; }
+    .avatar-deco {
+      position: absolute;
+      inset: -4px;
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .avatar-deco.deco-kitty::before {
+      content: "🎀";
+      position: absolute;
+      top: -6px;
+      right: 2px;
+      font-size: 18px;
+    }
+    .avatar-deco.deco-kitty::after {
+      content: "=^..^=";
+      position: absolute;
+      bottom: -8px;
+      font-size: 10px;
+      font-weight: 900;
+      color: #cc004c;
+      background: #fff;
+      padding: 0 5px;
+      border-radius: 99px;
+      border: 1px solid #ff85b3;
+    }
+    .avatar-deco.deco-sparkles::before {
+      content: "✨";
+      position: absolute;
+      top: -4px;
+      left: -4px;
+      font-size: 16px;
+    }
+    .avatar-deco.deco-sparkles::after {
+      content: "💖";
+      position: absolute;
+      bottom: -4px;
+      right: -4px;
+      font-size: 14px;
+    }
+    .avatar-deco.deco-gold {
+      border-radius: 50%;
+      border: 3px solid #f59e0b;
+      box-shadow: 0 0 12px rgba(245, 158, 11, 0.7);
+    }
+    .avatar-deco.deco-night {
+      border-radius: 50%;
+      border: 3px dashed #7c3aed;
+      box-shadow: 0 0 10px rgba(124, 58, 237, 0.55);
+    }
+
+    .profile-info { flex: 1; min-width: 0; }
+    .profile-name { font-size: 14px; font-weight: 800; color: #8f3a58; }
+    .emblem-badge {
+      display: inline-block;
+      margin-top: 3px;
+      font-size: 10.5px;
+      font-weight: 800;
+      background: #fff;
+      border: 1.5px solid #f4b7ca;
+      color: #a64666;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .profile-selectors { display: flex; gap: 5px; margin-top: 6px; flex-wrap: wrap; }
+    .profile-selectors select {
+      font-size: 10.5px;
+      padding: 3px 6px;
+      border-radius: 8px;
+      border: 1.5px solid #f2c6d4;
+      background: #fff;
+      color: #6e4553;
+      max-width: 120px;
+    }
+
+    .progress-wrap { background: #f5e2e9; border-radius: 999px; height: 10px; overflow: hidden; }
     .progress-fill {
       height: 100%;
       width: 0%;
@@ -442,16 +617,16 @@
       border-radius: 999px;
       transition: width 0.35s ease;
     }
-    .stats-row { display: flex; justify-content: space-between; font-size: 11.5px; font-weight: 700; color: #9e5a72; }
+    .stats-row { display: flex; justify-content: space-between; font-size: 11px; font-weight: 700; color: #9e5a72; }
 
-    .filter-row { display: flex; gap: 6px; flex-wrap: wrap; }
+    .filter-row { display: flex; gap: 4px; flex-wrap: wrap; }
     .filter-chip {
       background: #fff;
       border: 1.5px solid #f4c7d6;
       color: #9e5a72;
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 700;
-      padding: 4px 10px;
+      padding: 4px 8px;
       border-radius: 999px;
       cursor: pointer;
     }
@@ -460,170 +635,211 @@
     .album-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
+      gap: 7px;
       overflow-y: auto;
       padding: 2px;
-      max-height: 45vh;
+      max-height: 42vh;
     }
     .album-slot {
+      position: relative;
       background: #fff;
       border: 1.8px solid #f7d2de;
-      border-radius: 14px;
-      padding: 6px 4px;
+      border-radius: 13px;
+      padding: 5px 3px;
       display: flex;
       flex-direction: column;
       align-items: center;
       text-align: center;
-      gap: 3px;
+      gap: 2px;
       cursor: pointer;
     }
     .album-slot.locked { background: #f5edf0; border-color: #e4d4da; cursor: default; opacity: 0.78; }
-    .album-slot.mystery-slot.locked { background: linear-gradient(145deg, #fbf3ff, #fff5e6); border-color: #e6ccef; }
-    .album-slot canvas { width: 58px; height: 55px; }
-    .slot-name { font-size: 9.5px; font-weight: 700; color: #8f4760; line-height: 1.2; }
+    .album-slot canvas { width: 54px; height: 50px; }
+    .slot-name { font-size: 9px; font-weight: 700; color: #8f4760; line-height: 1.15; }
+    .slot-qty {
+      position: absolute;
+      top: 3px;
+      right: 4px;
+      background: #ff6f99;
+      color: #fff;
+      font-size: 9px;
+      font-weight: 800;
+      padding: 1px 5px;
+      border-radius: 99px;
+    }
     .slot-locked-icon {
-      width: 58px;
-      height: 55px;
+      width: 54px;
+      height: 50px;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 20px;
+      font-size: 18px;
       font-weight: 800;
       color: #c2aab3;
     }
 
-    .reset-btn {
-      background: transparent;
-      border: none;
-      color: #b58495;
-      font-size: 11px;
-      text-decoration: underline;
-      cursor: pointer;
-      align-self: center;
-      margin-top: 2px;
-    }
-
-    /* Tienda / Códigos / Trivia */
+    /* Tabs Tienda / Juegos */
+    .tab-row { display: flex; gap: 5px; flex-wrap: wrap; border-bottom: 1.5px solid #f7d2de; padding-bottom: 7px; }
     .card-item {
       background: #fff;
       border: 1.8px solid #f7d2de;
-      border-radius: 16px;
-      padding: 12px;
+      border-radius: 15px;
+      padding: 10px 12px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px;
     }
-    .card-item-info h3 { font-size: 13.5px; color: #8f3a58; margin-bottom: 2px; }
-    .card-item-info p { font-size: 11.5px; color: #8c6472; }
+    .card-item-info h3 { font-size: 12.5px; color: #8f3a58; margin-bottom: 2px; }
+    .card-item-info p { font-size: 11px; color: #8c6472; }
 
     .buy-btn {
       background: linear-gradient(180deg, #ffd97d, #f5b942);
       border: none;
       color: #6e4500;
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 800;
-      padding: 8px 13px;
+      padding: 7px 12px;
       border-radius: 999px;
       cursor: pointer;
       white-space: nowrap;
     }
-    .buy-btn:disabled { opacity: 0.48; cursor: not-allowed; }
+    .buy-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .buy-btn.equipped { background: #86efac; color: #14532d; }
 
-    .code-form { display: flex; gap: 8px; }
+    .code-form { display: flex; gap: 7px; }
     #code-input {
       flex: 1;
       border: 2px solid #f4c7d6;
       border-radius: 999px;
-      padding: 9px 14px;
-      font-size: 13.5px;
+      padding: 8px 14px;
+      font-size: 13px;
       color: #6e4553;
       outline: none;
       background: #fff;
     }
-    .status-msg { font-size: 12.5px; font-weight: 700; text-align: center; min-height: 18px; }
+    .status-msg { font-size: 12px; font-weight: 700; text-align: center; min-height: 16px; }
 
+    /* Trivia */
     .trivia-card {
       background: #fff;
       border: 1.8px solid #f7d2de;
-      border-radius: 18px;
-      padding: 14px;
+      border-radius: 16px;
+      padding: 13px;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 9px;
       text-align: center;
     }
     .trivia-badge {
       align-self: center;
-      font-size: 10.5px;
+      font-size: 10px;
       font-weight: 800;
       text-transform: uppercase;
-      letter-spacing: 0.8px;
       padding: 3px 10px;
       border-radius: 999px;
       background: #ffe8ef;
       color: #c2577c;
     }
     .trivia-badge.personal { background: linear-gradient(90deg, #fff3c4, #ffe0f0); color: #9e6b1a; }
-    .trivia-card p { font-size: 14px; font-weight: 700; color: #8f3a58; line-height: 1.4; }
-    .trivia-opts { display: flex; flex-direction: column; gap: 7px; }
+    .trivia-opts { display: flex; flex-direction: column; gap: 6px; }
     .opt-btn {
       background: #fff5f8;
       border: 1.5px solid #f2c6d4;
       color: #7d4558;
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 700;
-      padding: 9px 12px;
-      border-radius: 12px;
-      text-align: center;
+      padding: 8px 10px;
+      border-radius: 11px;
       cursor: pointer;
     }
     .opt-btn.correct { background: #dff7e6; border-color: #6bc484; color: #246b38; }
     .opt-btn.wrong { background: #ffe3e3; border-color: #e67c7c; color: #9c2b2b; }
 
-    /* Ruleta ciega */
-    #roulette-overlay {
-      position: fixed;
-      inset: 0;
-      background: rgba(94, 46, 65, 0.55);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
+    /* Sopa de letras */
+    .ws-words {
       display: flex;
-      align-items: center;
+      flex-wrap: wrap;
+      gap: 5px;
       justify-content: center;
-      padding: 20px;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.25s ease;
-      z-index: 42;
     }
-    #roulette-overlay.active { opacity: 1; pointer-events: auto; }
-    .roulette-box {
-      width: 260px;
-      background: #fff9fb;
-      border: 3px solid #f7c7d6;
-      border-radius: 26px;
-      padding: 22px 18px;
-      text-align: center;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 12px;
-      box-shadow: 0 20px 44px rgba(100, 42, 65, 0.3);
-    }
-    .roulette-slot {
-      width: 110px;
-      height: 110px;
-      border-radius: 22px;
-      background: linear-gradient(145deg, #ffeaf0, #fff4d6);
-      border: 2.5px dashed #f2a6be;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 46px;
+    .ws-word-chip {
+      font-size: 11px;
       font-weight: 800;
-      color: #a64666;
+      background: #fff;
+      border: 1.5px solid #f4c7d6;
+      padding: 3px 8px;
+      border-radius: 999px;
+      color: #8f3a58;
     }
+    .ws-word-chip.found {
+      background: #dcfce7;
+      border-color: #4ade80;
+      color: #166534;
+      text-decoration: line-through;
+    }
+    .ws-grid {
+      display: grid;
+      gap: 3px;
+      justify-content: center;
+      touch-action: none;
+      margin: 4px auto;
+    }
+    .ws-cell {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      background: #fff;
+      border: 1.5px solid #f4c7d6;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 800;
+      color: #6e4553;
+      cursor: pointer;
+    }
+    .ws-cell.selected { background: #ffe0ec; border-color: #ff6f99; color: #b30047; }
+    .ws-cell.found { background: #bbf7d0; border-color: #22c55e; color: #14532d; }
+
+    /* Rompecabezas */
+    .pz-grid {
+      display: grid;
+      gap: 4px;
+      margin: 6px auto;
+      width: 100%;
+      max-width: 280px;
+    }
+    .pz-tile {
+      aspect-ratio: 1;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #ffd6e7, #fff0f5);
+      border: 2px solid #f4b7ca;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      font-weight: 800;
+      color: #8f3a58;
+      cursor: pointer;
+      transition: transform 0.12s ease;
+    }
+    .pz-tile.empty { background: rgba(255,255,255,0.35); border-style: dashed; color: transparent; cursor: default; }
+    .pz-tile.selected { border-color: #7c3aed; transform: scale(0.95); background: #ede9fe; }
+    .pz-tile.correct { background: linear-gradient(135deg, #dcfce7, #bbf7d0); border-color: #4ade80; color: #166534; }
+
+    /* Logros */
+    .ach-item {
+      background: #fff;
+      border: 1.8px solid #f7d2de;
+      border-radius: 14px;
+      padding: 9px 11px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .ach-item.done { background: #f0fdf4; border-color: #86efac; }
   </style>
 </head>
 <body>
@@ -633,18 +849,20 @@
 
   <div class="app">
     <div class="top-bar">
-      <button class="pill-btn" id="album-btn">📖 0 / 39</button>
-      <div class="pill-btn coin-pill" id="coin-display">⭐ 10</div>
+      <button class="pill-btn" id="album-btn">📖 0 / 0</button>
+      <div class="pill-btn coin-pill" id="coin-display">⭐ 15</div>
+      <button class="pill-btn" id="ach-btn">🏆 Logros</button>
       <button class="pill-btn" id="sound-btn">🔊</button>
     </div>
 
     <div class="header">
-      <h1>Máquina de Abrazos 🎀</h1>
+      <h1>Gachapón 🎀</h1>
       <div class="sub-actions">
-        <button class="pill-btn" id="daily-btn">🎁 Diario +5</button>
+        <button class="pill-btn comp-btn" id="comp-btn" style="display:none;">🎁 Compensación +50 ⭐</button>
+        <button class="pill-btn" id="daily-btn">🎁 Diario</button>
         <button class="pill-btn" id="shop-btn">🛍️ Tienda</button>
         <button class="pill-btn" id="codes-btn">🔑 Códigos</button>
-        <button class="pill-btn" id="trivia-btn">❓ Trivia (3/3)</button>
+        <button class="pill-btn" id="games-btn">🎮 Juegos</button>
       </div>
     </div>
 
@@ -653,13 +871,14 @@
     </div>
 
     <div class="spin-row">
-      <button id="spin-btn">Girar gratis ✨</button>
-      <button id="luck-btn">🍀 Suerte x2.5 (3 ⭐)</button>
+      <button class="btn-spin" id="spin1-btn">Tirar (3 ⭐)</button>
+      <button class="btn-spin gold" id="spin5-btn">x5 (20 ⭐)</button>
+      <button class="btn-spin rare" id="spin-rare-btn">Raro+ (25 ⭐)</button>
     </div>
-    <div class="hint-small" id="status-hint">Repetidos dan +1 ⭐ · Suerte x2.5 garantiza premio nuevo</div>
+    <div class="hint-small" id="status-hint">Común 63% · Raro 31% · Épico 4% · Especial (Audio) 2%</div>
   </div>
 
-  <!-- Overlay Cápsula Grande -->
+  <!-- Cápsula Grande -->
   <div id="capsule-overlay">
     <div class="big-capsule" id="big-capsule">
       <div class="cap-half cap-top" id="cap-top"></div>
@@ -667,16 +886,7 @@
     </div>
   </div>
 
-  <!-- Overlay Ruleta Ciega -->
-  <div id="roulette-overlay">
-    <div class="roulette-box">
-      <h3 style="color:#9e3f5f; font-size:16px;">Sorteando sorpresa...</h3>
-      <div class="roulette-slot" id="roulette-slot">???</div>
-      <div style="font-size:12px; color:#8c6472;">No se verá hasta que se detenga ✨</div>
-    </div>
-  </div>
-
-  <!-- Overlay de Premio -->
+  <!-- Overlay Premio (sin deslizar entre tarjetas) -->
   <div id="prize-overlay">
     <div class="prize-stage" id="prize-stage">
       <canvas id="plush-canvas"></canvas>
@@ -684,27 +894,45 @@
       <div class="letter-card" id="letter-card">
         <div class="washi-tape"></div>
         <div class="tags-row">
-          <div class="prize-tag" id="prize-tag">Peluche</div>
-          <div class="prize-tag repeat" id="repeat-tag" style="display: none;">¡Repetido! +1 ⭐</div>
+          <div class="prize-tag" id="prize-tag">Común</div>
+          <div class="prize-tag repeat" id="repeat-tag" style="display:none;">Repetido</div>
         </div>
-        <div class="prize-title" id="prize-title">Hello Kitty</div>
+        <div class="prize-title" id="prize-title">Título</div>
         <div class="prize-message" id="prize-message">Mensaje...</div>
-        <button id="audio-btn">▶ Escuchar notita de voz 🎵</button>
+        <button id="audio-btn">▶ Escuchar audio 🎵</button>
         <div class="prize-actions">
           <button class="btn-secondary" id="close-btn">Cerrar</button>
-          <button class="btn-primary" id="again-btn">Sacar otro ✨</button>
+          <button class="btn-share" id="share-btn">📲 Compartir / Reclamar</button>
+          <button class="btn-primary" id="again-btn">Tirar otra ✨</button>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- Modal Álbum -->
+  <!-- Modal Álbum + Perfil estilo Discord -->
   <div class="modal-overlay" id="album-overlay">
     <div class="modal-box">
       <div class="modal-header">
-        <h2>Tu Álbum 🎀</h2>
+        <h2>Tu Álbum & Perfil 🎀</h2>
         <button class="modal-close" data-close="album-overlay">✕</button>
       </div>
+
+      <div class="profile-card">
+        <div class="avatar-wrap">
+          <div class="avatar-circle"><canvas id="avatar-canvas"></canvas></div>
+          <div class="avatar-deco" id="avatar-deco"></div>
+        </div>
+        <div class="profile-info">
+          <div class="profile-name">Fernanda</div>
+          <div class="emblem-badge" id="profile-emblem">Reina del Frío</div>
+          <div class="profile-selectors">
+            <select id="select-avatar" title="Foto de perfil"></select>
+            <select id="select-emblem" title="Emblema"></select>
+            <select id="select-deco" title="Decoración"></select>
+          </div>
+        </div>
+      </div>
+
       <div class="progress-wrap"><div class="progress-fill" id="progress-fill"></div></div>
       <div class="stats-row">
         <span id="progress-text">0% completado</span>
@@ -712,12 +940,13 @@
       </div>
       <div class="filter-row" id="filter-row">
         <button class="filter-chip active" data-filter="all">Todos</button>
-        <button class="filter-chip" data-filter="plush">Peluches</button>
-        <button class="filter-chip" data-filter="mystery">Misteriosas</button>
+        <button class="filter-chip" data-filter="common">Comunes</button>
+        <button class="filter-chip" data-filter="rare">Cupones / Reclamables</button>
+        <button class="filter-chip" data-filter="epic">Épicos</button>
         <button class="filter-chip" data-filter="special">Especiales</button>
+        <button class="filter-chip" data-filter="exclusive">Exclusivos</button>
       </div>
       <div class="album-grid" id="album-grid"></div>
-      <button class="reset-btn" id="reset-btn">Reiniciar colección</button>
     </div>
   </div>
 
@@ -725,42 +954,28 @@
   <div class="modal-overlay" id="shop-overlay">
     <div class="modal-box">
       <div class="modal-header">
-        <h2>Tienda de Canje 🛍️</h2>
+        <h2>Tienda 🛍️</h2>
         <button class="modal-close" data-close="shop-overlay">✕</button>
       </div>
-      <div class="card-item">
-        <div class="card-item-info">
-          <h3>🧸 Peluche al azar</h3>
-          <p>Si sale repetido te devuelve +3 ⭐.</p>
-        </div>
-        <button class="buy-btn" id="buy-plush">5 ⭐</button>
+      <div class="tab-row" id="shop-tabs">
+        <button class="filter-chip active" data-tab="gacha">Cofres</button>
+        <button class="filter-chip" data-tab="skins">Skins & Sonido</button>
+        <button class="filter-chip" data-tab="profile">Perfil & Emblemas</button>
+        <button class="filter-chip" data-tab="coupons">Cupones</button>
       </div>
-      <div class="card-item">
-        <div class="card-item-info">
-          <h3>🎟️ Cupón / Misteriosa</h3>
-          <p>Si sale repetido te devuelve +4 ⭐.</p>
-        </div>
-        <button class="buy-btn" id="buy-mystery">8 ⭐</button>
-      </div>
-      <div class="card-item">
-        <div class="card-item-info">
-          <h3>👑 Cofre Especial</h3>
-          <p>Si sale repetido te devuelve +6 ⭐.</p>
-        </div>
-        <button class="buy-btn" id="buy-special">12 ⭐</button>
-      </div>
+      <div id="shop-content" style="display:flex; flex-direction:column; gap:7px;"></div>
       <div class="status-msg" id="shop-msg" style="color:#a64666;"></div>
     </div>
   </div>
 
-  <!-- Modal Códigos (input en blanco) -->
+  <!-- Modal Códigos -->
   <div class="modal-overlay" id="codes-overlay">
     <div class="modal-box">
       <div class="modal-header">
         <h2>Códigos Secretos 🔑</h2>
         <button class="modal-close" data-close="codes-overlay">✕</button>
       </div>
-      <p style="font-size:12px; color:#8c6472;">Escribe el código secreto aquí:</p>
+      <p style="font-size:12px; color:#8c6472;">Escribe un código secreto aquí:</p>
       <div class="code-form">
         <input type="text" id="code-input" placeholder="" autocomplete="off" />
         <button class="btn-primary" id="redeem-btn">Canjear</button>
@@ -769,174 +984,258 @@
     </div>
   </div>
 
-  <!-- Modal Trivia (1 aleatoria a la vez, 3 por día) -->
-  <div class="modal-overlay" id="trivia-overlay">
+  <!-- Modal Logros -->
+  <div class="modal-overlay" id="ach-overlay">
     <div class="modal-box">
       <div class="modal-header">
-        <h2>Trivia Diaria ❓</h2>
-        <button class="modal-close" data-close="trivia-overlay">✕</button>
+        <h2>Logros 🏆</h2>
+        <button class="modal-close" data-close="ach-overlay">✕</button>
       </div>
-      <div class="stats-row">
-        <span id="trivia-daily-status">Te quedan 3 preguntas hoy</span>
-        <span>Personales +4 ⭐ · Generales +2 ⭐</span>
+      <div id="ach-list" style="display:flex; flex-direction:column; gap:7px;"></div>
+    </div>
+  </div>
+
+  <!-- Modal Juegos (Sin cooldown) -->
+  <div class="modal-overlay" id="games-overlay">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2>Minijuegos 🎮</h2>
+        <button class="modal-close" data-close="games-overlay">✕</button>
       </div>
-      <div id="trivia-container"></div>
-      <div class="status-msg" id="trivia-msg"></div>
-      <button class="btn-primary" id="trivia-next-btn" style="display:none; align-self:center;">Siguiente pregunta ✨</button>
+      <div class="tab-row" id="game-tabs">
+        <button class="filter-chip active" data-gtab="trivia">❓ Trivia</button>
+        <button class="filter-chip" data-gtab="wordsearch">🔤 Sopa de Letras</button>
+        <button class="filter-chip" data-gtab="puzzle">🧩 Rompecabezas</button>
+      </div>
+      <div id="game-content"></div>
+      <div class="status-msg" id="game-msg"></div>
     </div>
   </div>
 
   <script>
     // ============================================================
-    // 1. COLECCIÓN DE 39 PREMIOS (15 originales + 24 nuevos)
+    // 1. VERSIÓN DE REWORK Y COMPENSACIÓN (1 SOLO USO)
+    // ============================================================
+    const REWORK_VERSION = 'rework_v2';
+    const REWORK_COMPENSATION = 50;
+    const STORAGE_KEY = 'gachapon_rework_v3';
+
+    // ============================================================
+    // 2. PREMIOS Y RAREZAS
+    //    Común (63%) · Raro (31%) · Épico (4%) · Especial/Audio (2%) · Exclusivo (0%)
     // ============================================================
     const prizes = [
-      // --- 15 ORIGINALES (mismos IDs para conservar progreso) ---
-      { id: 'kitty', tag: 'Peluche', title: 'Hello Kitty', message: '"No tienes que ser fuerte todo el tiempo. Aquí estoy para ti cuando lo necesites, mi niña. 🎀"', capsuleColor: '#ff9ebb' },
-      { id: 'bear', tag: 'Peluche', title: 'Osito', message: '"Te quiero un mundo entero. Aunque haya kilómetros entre nosotros, siempre estás cerquita en mi mente. 🧸"', capsuleColor: '#f7c59f' },
-      { id: 'star', tag: 'Peluche', title: 'Estrella dormilona', message: '"Descansa, preciosa. No le des muchas vueltas a todo por hoy; mañana será un día más liviano. ✨"', capsuleColor: '#ffe38c' },
-      { id: 'cloud', tag: 'Peluche', title: 'Nubecita esponjosa', message: '"Respira hondo… estás haciendo lo mejor que puedes y eso ya es suficiente. Todo va a estar bien. ☁️"', capsuleColor: '#bce4ff' },
-      { id: 'capy', tag: 'Peluche', title: 'Capibara', message: '"Aquí me quedo contigo, tranquilito y en paz. Cero estrés, solo haciéndote compañía sin presiones. 🍊"', capsuleColor: '#e8c29d' },
-      { id: 'cat_white', tag: 'Peluche', title: 'Mia', message: '"Me encanta lo linda y especial que eres. Gracias por dejarme ser parte de tus días. 🐾"', capsuleColor: '#ffd1dc' },
-      { id: 'cat_fluffy', tag: 'Peluche', title: 'Kira', message: '"Cada vez que hablamos o nos reímos me alegras el día muchísimo. Te quiero ver sonreír. 💗"', capsuleColor: '#e2d4f5' },
-      { id: 'cat_tabby', tag: 'Peluche', title: 'Argus', message: '"Eres mi lugar seguro incluso a la distancia. Nunca dudes de lo mucho que vales para mí. 🌸"', capsuleColor: '#d9bfa3' },
-      { id: 'mystery_gold', tag: 'Misteriosa ✨', mystery: true, title: 'Cita', message: '"Tú eliges la peli, serie o juego, y yo me encargo de acompañarte sin quejarnos de nada. 🎟️"', capsuleColor: '#ffd97d' },
-      { id: 'mystery_star', tag: 'Misteriosa 💌', mystery: true, title: 'Abrazo pendiente', message: '"Guardado para el día que nos veamos. Sin límite de tiempo, para darte todo el cariño que nos debemos. 💌"', capsuleColor: '#d7b8ff' },
-      { id: 'mystery_pink', tag: 'Misteriosa ✨', mystery: true, title: 'Cualquier petición', message: '"Vale por cualquier petición. Solo me dices y te lo cumpliré. ✨"', capsuleColor: '#ffb3d1' },
-      { id: 'mystery_lavender', tag: 'Misteriosa 🌙', mystery: true, title: 'Dormidita pendiente', message: '"Vale por una dormidita pendiente, sin alarmas ni afán. 🌙"', capsuleColor: '#c9b8ff' },
-      { id: 'mystery_sky', tag: 'Misteriosa 🤍', mystery: true, title: 'Día de mimos', message: '"Vale por un día donde yo te consienta todo lo que quieras: te escucho, te mimo y hacemos lo que tú digas. 🤍"', capsuleColor: '#b3e0ff' },
-      { id: 'mystery_wine', tag: 'Especial 🔥', mystery: true, special: true, spicy: true, title: 'Coito pendiente', message: '"Guardado para cuando estemos juntos... un coito pendiente sin afanes y rico. 🔥"', capsuleColor: '#d94c66' },
-      { id: 'kitty_special', tag: 'Especial 👑', mystery: true, special: true, audio: 'audio_kitty.mp3', title: 'Hello Kitty Especial', message: '"Solo quería dejarte un pedacito extra de mí aquí guardado. Te quiero muchísimo, mi niña preciosa. 🎀💗"', capsuleColor: '#ffd166' },
+      // --- COMUNES ---
+      { id: 'kitty', rarity: 'common', title: 'Hello Kitty', message: '"No tienes que ser fuerte todo el tiempo. Aquí estoy para ti cuando lo necesites, mi niña. 🎀"', capsuleColor: '#ff9ebb' },
+      { id: 'bear', rarity: 'common', title: 'Osito', message: '"Te quiero un mundo entero. Aunque haya kilómetros entre nosotros, siempre estás cerquita en mi mente. 🧸"', capsuleColor: '#f7c59f' },
+      { id: 'star', rarity: 'common', title: 'Estrella dormilona', message: '"Descansa, preciosa. No le des muchas vueltas a todo por hoy; mañana será un día más liviano. ✨"', capsuleColor: '#ffe38c' },
+      { id: 'cloud', rarity: 'common', title: 'Nubecita esponjosa', message: '"Respira hondo… estás haciendo lo mejor que puedes y eso ya es suficiente. Todo va a estar bien. ☁️"', capsuleColor: '#bce4ff' },
+      { id: 'capy', rarity: 'common', title: 'Capibara', message: '"Aquí me quedo contigo, tranquilito y en paz. Cero estrés, solo haciéndote compañía sin presiones. 🍊"', capsuleColor: '#e8c29d' },
+      { id: 'cat_white', rarity: 'common', title: 'Mia', message: '"Me encanta lo linda y especial que eres. Gracias por dejarme ser parte de tus días. 🐾"', capsuleColor: '#ffd1dc' },
+      { id: 'cat_fluffy', rarity: 'common', title: 'Kira', message: '"Cada vez que hablamos o nos reímos me alegras el día muchísimo. Te quiero ver sonreír. 💗"', capsuleColor: '#e2d4f5' },
+      { id: 'cat_tabby', rarity: 'common', title: 'Argus', message: '"Eres mi lugar seguro incluso a la distancia. Nunca dudes de lo mucho que vales para mí. 🌸"', capsuleColor: '#d9bfa3' },
+      { id: 'bunny_pj', rarity: 'common', icon: '🐰', bg: '#fce4ec', title: 'Conejito en pijama', message: '"Tranquila, ve a tu ritmo y sin afanes. Descansa cuando lo necesites. 🐰"', capsuleColor: '#f8bbd0' },
+      { id: 'axolotl', rarity: 'common', icon: '💖', bg: '#ffd6e7', title: 'Ajolote rosita', message: '"Gracias por quedarte un rato y por las risas, incluso en los días pesados. 💖"', capsuleColor: '#ffb3d1' },
+      { id: 'duckling', rarity: 'common', icon: '🦆', bg: '#fff3b0', title: 'Patito', message: '"Acuérdate de comer algo rico aunque sea poquito, no te olvides de cuidarte. 🦆"', capsuleColor: '#ffe082' },
+      { id: 'panda', rarity: 'common', icon: '🐼', bg: '#e8f5e9', title: 'Panda', message: '"Da gusto coincidir contigo y poder hablar un rato normal, sin tanto rollo. 🐼"', capsuleColor: '#c8e6c9' },
+      { id: 'fox', rarity: 'common', icon: '🦊', bg: '#ffe0b2', title: 'Zorrito dormido', message: '"Si algún día no tienes ganas de hablar con nadie, está bien, aquí no tienes que dar explicaciones. 🦊"', capsuleColor: '#ffcc80' },
+      { id: 'penguin', rarity: 'common', icon: '🐧', bg: '#d6ecff', title: 'Pingüinito', message: '"Aunque estemos lejos, me gusta poder hacerte compañía así sea por aquí. 🐧"', capsuleColor: '#b3e5fc' },
+      { id: 'deer', rarity: 'common', icon: '🦌', bg: '#eddcd2', title: 'Ciervito tímido', message: '"A veces no hace falta decir mucho, con saber que estás bien ya me quedo tranquilo. 🦌"', capsuleColor: '#d7ccc8' },
+      { id: 'otter', rarity: 'common', icon: '🦦', bg: '#e6ccb2', title: 'Nutria', message: '"Espero que hoy tengas un día tranquilo, sin nada que te estrese. 🦦"', capsuleColor: '#ddb892' },
+      { id: 'pulpito', rarity: 'common', icon: '🐙', bg: '#f3e5f5', title: 'Pulpito Ondulado', message: '"Se me ondulan solo las puntas cuando se me seca el pelo, qué rabia."', capsuleColor: '#e1bee7' },
+      { id: 'arquitecta', rarity: 'common', icon: '🏠', bg: '#e0f2fe', title: 'Arquitecta de Bloxburg', message: '"Cinco horas peleando con una pared porque el juego no me deja subir el piso."', capsuleColor: '#bae6fd' },
+      { id: 'tarde_nublada', rarity: 'common', icon: '🌧️', bg: '#e2e8f0', title: 'Tarde Nublada', message: '"De esos días en los que solo provoca taparse hasta el cuello y no hacer nada."', capsuleColor: '#cbd5e1' },
+      { id: 'peluche_fav', rarity: 'common', icon: '🧸', bg: '#fce7f3', title: 'Peluche Favorito', message: '"El único que no se queja cuando lo abrazan fuerte para dormir."', capsuleColor: '#fbcfe8' },
+      { id: 'cafe_mad', rarity: 'common', icon: '☕', bg: '#efebe9', title: 'Café de Madrugada', message: '"Para sobrevivir cuando tocó levantarse temprano después de trasnochar."', capsuleColor: '#d7ccc8' },
+      { id: 'sol_4pm', rarity: 'common', icon: '🌤️', bg: '#fef9c3', title: 'Sol de las 4 PM', message: '"Hoy el día está igual que cuando te quejabas del frío en la mañana y el sol en la tarde."', capsuleColor: '#fef08a' },
+      { id: 'almohada', rarity: 'common', icon: '🛏️', bg: '#f3e8ff', title: 'Almohada Oficial', message: '"Reserva privada para cuando el sueño pega duro a mitad del día."', capsuleColor: '#e9d5ff' },
+      { id: 'cobija_doble', rarity: 'common', icon: '🧣', bg: '#fee2e2', title: 'Cobija Doble', message: '"Para cuando hace frío de verdad y no de ese que solo dura una hora."', capsuleColor: '#fecaca' },
+      { id: 'taza_choc', rarity: 'common', icon: '🍫', bg: '#ede9fe', title: 'Taza de Chocolate', message: '"Remedio oficial para los días grises y los dolores de cabeza."', capsuleColor: '#ddd6fe' },
+      { id: 'peinado', rarity: 'common', icon: '💆‍♀️', bg: '#fce4ec', title: 'Peinado Recién Bañada', message: '"El único momento del día en que el pelo obedece sin ponerse rebelde."', capsuleColor: '#f8bbd0' },
+      { id: 'silla_juego', rarity: 'common', icon: '🪑', bg: '#e0f2fe', title: 'Silla de Juego', message: '"Cuando solo ibas a jugar un ratito y ya pasaron tres horas."', capsuleColor: '#bae6fd' },
+      { id: 'planta_balcon', rarity: 'common', icon: '🪴', bg: '#dcfce7', title: 'Planta de Balcón', message: '"Pequeño detalle verde para la casa que todavía no te deja poner el juego."', capsuleColor: '#bbf7d0' },
 
-      // --- 9 PELUCHES NUEVOS ---
-      { id: 'bunny_pj', tag: 'Peluche', icon: '🐰', bg: '#fce4ec', title: 'Conejito en pijama', message: '"Tranquila, ve a tu ritmo y sin afanes. Descansa cuando lo necesites. 🐰"', capsuleColor: '#f8bbd0' },
-      { id: 'axolotl', tag: 'Peluche', icon: '💖', bg: '#ffd6e7', title: 'Ajolote rosita', message: '"Gracias por quedarte un rato y por las risas, incluso en los días pesados. 💖"', capsuleColor: '#ffb3d1' },
-      { id: 'duckling', tag: 'Peluche', icon: '🦆', bg: '#fff3b0', title: 'Patito', message: '"Acuérdate de comer algo rico aunque sea poquito, no te olvides de cuidarte. 🦆"', capsuleColor: '#ffe082' },
-      { id: 'panda', tag: 'Peluche', icon: '🐼', bg: '#e8f5e9', title: 'Panda', message: '"Da gusto coincidir contigo y poder hablar un rato normal, sin tanto rollo. 🐼"', capsuleColor: '#c8e6c9' },
-      { id: 'fox', tag: 'Peluche', icon: '🦊', bg: '#ffe0b2', title: 'Zorrito dormido', message: '"Si algún día no tienes ganas de hablar con nadie, está bien, aquí no tienes que dar explicaciones. 🦊"', capsuleColor: '#ffcc80' },
-      { id: 'penguin', tag: 'Peluche', icon: '🐧', bg: '#d6ecff', title: 'Pingüinito', message: '"Aunque estemos lejos, me gusta poder hacerte compañía así sea por aquí. 🐧"', capsuleColor: '#b3e5fc' },
-      { id: 'deer', tag: 'Peluche', icon: '🦌', bg: '#eddcd2', title: 'Ciervito tímido', message: '"A veces no hace falta decir mucho, con saber que estás bien ya me quedo tranquilo. 🦌"', capsuleColor: '#d7ccc8' },
-      { id: 'otter', tag: 'Peluche', icon: '🦦', bg: '#e6ccb2', title: 'Nutria', message: '"Espero que hoy tengas un día tranquilo, sin nada que te estrese. 🦦"', capsuleColor: '#ddb892' },
-      { id: 'strawberry_sp', tag: 'Especial 🍓', special: true, audio: 'fresa.mp3', icon: '🍓', bg: '#ffc2d1', title: 'Fresa Especial', message: '"Solo pa recordarte que vales mucho, así a veces te cueste verlo. 🍓"', capsuleColor: '#ff758f' },
+      // --- RAROS (Cupones normalitos + referencias) ---
+      { id: 'mystery_gold', rarity: 'rare', coupon: true, shopPrice: 25, icon: '🎟️', bg: '#ffd97d', title: 'Cita', message: '"Tú eliges la peli, serie o juego, y yo me encargo de acompañarte sin quejarnos de nada. 🎟️"', capsuleColor: '#ffd97d' },
+      { id: 'mystery_star', rarity: 'rare', coupon: true, shopPrice: 25, icon: '💌', bg: '#d7b8ff', title: 'Abrazo pendiente', message: '"Guardado para el día que nos veamos. Sin límite de tiempo, para darte todo el cariño que nos debemos. 💌"', capsuleColor: '#d7b8ff' },
+      { id: 'mystery_pink', rarity: 'rare', coupon: true, shopPrice: 25, icon: '✨', bg: '#ffb3d1', title: 'Cualquier petición', message: '"Vale por cualquier petición. Solo me dices y te lo cumpliré. ✨"', capsuleColor: '#ffb3d1' },
+      { id: 'mystery_lavender', rarity: 'rare', coupon: true, shopPrice: 25, icon: '🌙', bg: '#c9b8ff', title: 'Dormidita pendiente', message: '"Vale por una dormidita pendiente, sin alarmas ni afán. 🌙"', capsuleColor: '#c9b8ff' },
+      { id: 'mystery_sky', rarity: 'rare', coupon: true, shopPrice: 25, icon: '🤍', bg: '#b3e0ff', title: 'Día de mimos', message: '"Vale por un día donde yo te consienta todo lo que quieras: te escucho, te mimo y hacemos lo que tú digas. 🤍"', capsuleColor: '#b3e0ff' },
+      { id: 'c_chat', rarity: 'rare', coupon: true, shopPrice: 25, icon: '🍵', bg: '#ffead2', title: 'Charla libre', message: '"Vale por un rato pa hablar de cualquier bobada, reírnos o quedarnos callados un rato. 🍵"', capsuleColor: '#ffd4a3' },
+      { id: 'c_gift', rarity: 'rare', coupon: true, shopPrice: 25, icon: '🎁', bg: '#f2f0ff', title: 'Detallito sin motivo', message: '"Vale por un detallito pequeño que te haga pensar en mí, solo porque sí. 🎁"', capsuleColor: '#d9d2ff' },
+      { id: 'c_song', rarity: 'rare', coupon: true, shopPrice: 25, icon: '🎵', bg: '#dbeafe', title: 'Recomendación de canción', message: '"Vale por una canción que me recuerde a ti o que crea que te va a gustar. 🎵"', capsuleColor: '#bfdbfe' },
+      { id: 'c_question', rarity: 'rare', coupon: true, shopPrice: 25, icon: '❓', bg: '#fef3c7', title: 'Pregunta libre', message: '"Puedes hacerme una pregunta directa sobre mí o nosotros y te respondo con la verdad. ❓"', capsuleColor: '#fde68a' },
+      { id: 'c_vent', rarity: 'rare', coupon: true, shopPrice: 25, icon: '🫧', bg: '#e0e7ff', title: 'Vale por desahogo', message: '"Un rato para que te quejes de todo lo que pasó en tu día y yo solo escucharte. 🫧"', capsuleColor: '#c7d2fe' },
+      { id: 'c_story', rarity: 'rare', coupon: true, shopPrice: 25, icon: '📖', bg: '#fce7f3', title: 'Chisme o historia', message: '"Te cuento algo que no te haya contado todavía o una anécdota mía. 📖"', capsuleColor: '#fbcfe8' },
+      { id: 'rifa_milagro', rarity: 'rare', icon: '🎫', bg: '#fef08a', title: 'Rifa de Milagro', message: '"Hay cosas que se ganan por pura suerte, como cuando una rifa sí sale a favor."', capsuleColor: '#fde047' },
+      { id: 'cargador_10', rarity: 'rare', icon: '🔋', bg: '#fee2e2', title: 'Cargador al 10%', message: '"Vivir al límite es seguir hablando sabiendo que el celular se va a apagar."', capsuleColor: '#fecaca' },
+      { id: 'noche_juegos', rarity: 'rare', icon: '🎮', bg: '#dcfce7', title: 'Noche de Juegos', message: '"Una partida más y nos dormimos… (spoiler: nunca es una sola)."', capsuleColor: '#bbf7d0' },
+      { id: 'ash_sonrisa', rarity: 'rare', icon: '😏', bg: '#ffedd5', title: 'Ash con Sonrisa', message: '"Un \'ash\' dicho por ti vale más que cualquier explicación larga."', capsuleColor: '#fed7aa' },
+      { id: 'musica_fondo', rarity: 'rare', icon: '🎧', bg: '#e0e7ff', title: 'Música de Fondo', message: '"No es un género en específico, es solo ese ritmo que calma cuando hay silencio."', capsuleColor: '#c7d2fe' },
 
-      // --- 10 CUPONES NUEVOS ---
-      { id: 'c_game', tag: 'Misteriosa 🎮', mystery: true, icon: '🎮', bg: '#d4f5e9', title: 'Partida pendiente', message: '"Vale por una partida cuando tengas ganas, y sin quejarnos si perdemos. 🎮"', capsuleColor: '#a7e8d0' },
-      { id: 'c_chat', tag: 'Misteriosa 🍵', mystery: true, icon: '🍵', bg: '#ffead2', title: 'Charla libre', message: '"Vale por un rato pa hablar de cualquier bobada, reírnos o quedarnos callados un rato. 🍵"', capsuleColor: '#ffd4a3' },
-      { id: 'c_gift', tag: 'Misteriosa 🎁', mystery: true, icon: '🎁', bg: '#f2f0ff', title: 'Detallito sin motivo', message: '"Vale por un detallito pequeño que te haga pensar en mí, solo porque sí. 🎁"', capsuleColor: '#d9d2ff' },
-      { id: 'c_audio', tag: 'Misteriosa 🎧', mystery: true, icon: '🎧', bg: '#ffe3dc', title: 'Audio para dormir', message: '"Vale por un audio tranquilito contándote cualquier cosa pa que te duermas. 🎧"', capsuleColor: '#ffc4b5' },
-      { id: 'c_nofilter', tag: 'Misteriosa 💋', mystery: true, spicy: true, icon: '💋', bg: '#f5b8c7', title: 'Charla sin filtros', message: '"Vale por un rato hablando sin pena, diciendo lo que nos provoca y dejándonos llevar. 💋"', capsuleColor: '#e07a96' },
-      { id: 'c_pamper', tag: 'Misteriosa 💗', mystery: true, icon: '💗', bg: '#ffc7dc', title: 'Consentimiento', message: '"Vale por decirme cómo quieres que te consienta o te hable cuando te haga falta cariño. 💗"', capsuleColor: '#ff94b8' },
-      { id: 'c_compliments', tag: 'Misteriosa 🍑', mystery: true, icon: '🍑', bg: '#ffe0cc', title: 'Cumplidos sin filtro', message: '"Vale por decirte sin filtro las cosas que me gustan de ti, pa que no se te olviden. 🍑💗"', capsuleColor: '#ffc299' },
-      { id: 'c_tor', tag: 'Misteriosa 🍇', mystery: true, spicy: true, icon: '🍇', bg: '#e6d4f7', title: 'Verdad o reto', message: '"Vale por unas rondas de verdad o reto, empezando tranqui y viendo hasta dónde llega. 🍇"', capsuleColor: '#cca8eb' },
-      { id: 'c_cuddles', tag: 'Misteriosa 🔥', mystery: true, spicy: true, icon: '🔥', bg: '#f5d0c5', title: 'Mimos pendientes', message: '"Guardado para cuando estemos juntos: empezamos con mimos tranquilos y terminamos donde nos provoque. ✨🔥"', capsuleColor: '#e6a593' },
-      { id: 'c_lightday', tag: 'Especial ✨', mystery: true, special: true, icon: '✨', bg: '#cfe2ff', title: 'Día más liviano', message: '"Sin afanes ni promesas grandes, solo pasar un buen rato y ya. ✨"', capsuleColor: '#8fb8ff' },
+      // --- ÉPICOS (Picantes / Atrevidos — 4% | Tienda: 100 ⭐) ---
+      { id: 'mystery_wine', rarity: 'epic', coupon: true, shopPrice: 100, icon: '🔥', bg: '#d94c66', title: 'Coito pendiente', message: '"Guardado para cuando estemos juntos... un coito pendiente sin afanes y rico. 🔥"', capsuleColor: '#d94c66' },
+      { id: 'c_nofilter', rarity: 'epic', coupon: true, shopPrice: 100, icon: '💋', bg: '#f5b8c7', title: 'Charla sin filtros', message: '"Vale por un rato hablando sin pena, diciendo lo que nos provoca y dejándonos llevar. 💋"', capsuleColor: '#e07a96' },
+      { id: 'c_compliments', rarity: 'epic', coupon: true, shopPrice: 100, icon: '🍑', bg: '#ffe0cc', title: 'Cumplidos sin filtro', message: '"Vale por decirte sin filtro las cosas que me gustan de ti, pa que no se te olviden. 🍑💗"', capsuleColor: '#ffc299' },
+      { id: 'c_tor', rarity: 'epic', coupon: true, shopPrice: 100, icon: '🍇', bg: '#e6d4f7', title: 'Verdad o reto', message: '"Vale por unas rondas de verdad o reto, empezando tranqui y viendo hasta dónde llega. 🍇"', capsuleColor: '#cca8eb' },
+      { id: 'c_cuddles', rarity: 'epic', coupon: true, shopPrice: 100, icon: '✨', bg: '#f5d0c5', title: 'Mimos pendientes', message: '"Guardado para cuando estemos juntos: empezamos con mimos tranquilos y terminamos donde nos provoque. ✨🔥"', capsuleColor: '#e6a593' },
+      { id: 'sp_cherry', rarity: 'epic', coupon: true, shopPrice: 100, icon: '🍒', bg: '#ffccd5', title: 'Cereza Picante', message: '"Guardado para cuando queramos subir el tono: tú dices el ritmo y yo te sigo. 🍒🔥"', capsuleColor: '#e63956' },
+      { id: 'sp_silk', rarity: 'epic', coupon: true, shopPrice: 100, icon: '🌹', bg: '#f2b5c4', title: 'Seda Roja', message: '"Vale por una noche sin pena, provocándonos bonito hasta que nos dé sueño. 🔥"', capsuleColor: '#b5173d' },
+      { id: 'sp_crimson', rarity: 'epic', coupon: true, shopPrice: 100, icon: '🌙', bg: '#f2c6cf', title: 'Noche sin afán', message: '"Guardado para un rato solo de los dos, con ganas, calma y sin mirar el reloj. 🔥"', capsuleColor: '#c92a49' },
+      { id: 'ep_verdad', rarity: 'epic', coupon: true, shopPrice: 100, icon: '💌', bg: '#fce7f3', title: 'Verdad Sin Filtro (Suave)', message: '"Te digo qué es lo que más me llama la atención de ti en este momento."', capsuleColor: '#f9a8d4' },
+      { id: 'ep_reto', rarity: 'epic', coupon: true, shopPrice: 100, icon: '🎯', bg: '#ede9fe', title: 'Reto Atrevido', message: '"Me toca cumplir un reto corto que tú escojas (dentro de lo que ambos estemos cómodos)."', capsuleColor: '#c4b5fd' },
+      { id: 'ep_foto', rarity: 'epic', coupon: true, shopPrice: 100, icon: '📸', bg: '#ffe4e6', title: 'Foto o Audio Exclusivo', message: '"Un audio hablando bajito o una foto que no le mandaría a cualquiera."', capsuleColor: '#fda4af' },
 
-      // --- 5 ESPECIALES EXTRA ---
-      { id: 'sp_moon', tag: 'Especial 🌙', special: true, icon: '🌙', bg: '#dcd6f7', title: 'Luna de Plata', message: '"Por si te cuesta dormir, respira hondo y deja todo pa mañana. 🌙"', capsuleColor: '#b8b0f0' },
-      { id: 'sp_cherry', tag: 'Especial 🍒', mystery: true, special: true, spicy: true, icon: '🍒', bg: '#ffccd5', title: 'Cereza Picante', message: '"Guardado para cuando queramos subir el tono: tú dices el ritmo y yo te sigo. 🍒🔥"', capsuleColor: '#e63956' },
-      { id: 'sp_crystal', tag: 'Especial 💎', special: true, audio: 'corazon%20de%20cristal.mp3', icon: '💎', bg: '#d4f1ff', title: 'Corazón de Cristal', message: '"Pase lo que pase, igual valoro mucho cada rato que compartimos. 💎"', capsuleColor: '#99ddff' },
-      { id: 'sp_silk', tag: 'Especial 🔥', mystery: true, special: true, spicy: true, icon: '🔥', bg: '#f2b5c4', title: 'Seda Roja', message: '"Vale por una noche sin pena, provocándonos bonito hasta que nos dé sueño. 🔥"', capsuleColor: '#b5173d' },
-      { id: 'sp_crimson', tag: 'Especial 🔥', mystery: true, special: true, spicy: true, icon: '🌹', bg: '#f2c6cf', title: 'Noche sin afán', message: '"Guardado para un rato solo de los dos, con ganas, calma y sin mirar el reloj. 🔥"', capsuleColor: '#c92a49' }
+      // --- ESPECIALES (Con Audio Real — 2%) ---
+      { id: 'kitty_special', rarity: 'special', audio: 'audio_kitty.mp3', title: 'Hello Kitty Especial', message: '"Solo quería dejarte un pedacito extra de mí aquí guardado. Te quiero muchísimo, mi niña preciosa. 🎀💗"', capsuleColor: '#ffd166' },
+      { id: 'strawberry_sp', rarity: 'special', audio: 'fresa.mp3', icon: '🍓', bg: '#ffc2d1', title: 'Fresa Especial', message: '"Solo pa recordarte que vales mucho, así a veces te cueste verlo. 🍓"', capsuleColor: '#ff758f' },
+      { id: 'sp_crystal', rarity: 'special', audio: 'corazon%20de%20cristal.mp3', icon: '💎', bg: '#d4f1ff', title: 'Corazón de Cristal', message: '"Pase lo que pase, igual valoro mucho cada rato que compartimos. 💎"', capsuleColor: '#99ddff' },
+      { id: 'aud_clima', rarity: 'special', audio: 'clima%20bipolar.mp3', icon: '🌦️', bg: '#bae6fd', title: 'Clima Bipolar', message: '"Ni yo soy tan bipolar como el clima… en la mañana nublado y a las 4 un sol terrible."', capsuleColor: '#7dd3fc' },
+      { id: 'aud_malos', rarity: 'special', audio: 'malos%20del%20free.mp3', icon: '🔥', bg: '#fed7aa', title: 'Malos del Frío', message: '"En el Free igual es bueno, pero a veces me estresa ver que juegan tan mal."', capsuleColor: '#fdba74' },
+      { id: 'aud_mia', rarity: 'special', audio: 'mia%20amasadora.mp3', icon: '🐾', bg: '#fbcfe8', title: 'Mía la Amasadora', message: '"Se va al peluche, la amasa y vuelve a mi pecho, ronronea… literalmente muy bonita."', capsuleColor: '#f9a8d4' },
+      { id: 'aud_sana', rarity: 'special', audio: 'sana%20sana.mp3', icon: '🐸', bg: '#bbf7d0', title: 'Sana Sana', message: '"Sana, sana, colita de rana… si no sanará hoy, sanará mañana."', capsuleColor: '#86efac' },
+      { id: 'aud_buenos', rarity: 'special', audio: 'buenos%20dias.mp3', icon: '☀️', bg: '#fef08a', title: 'Buenos Días', message: '"Hola mi amor, ¿cómo estás? Me levanté no hace mucho…"', capsuleColor: '#fde047' },
+
+      // --- EXCLUSIVOS (0% en Gacha — Solo Retos Especiales) ---
+      { id: 'ex_mia_corona', rarity: 'exclusive', icon: '👑', bg: '#fef08a', title: 'Mía Corona', message: '"Si encontraste todas las palabras, es porque todavía nos conocemos de memoria. 👑"', capsuleColor: '#facc15' },
+      { id: 'ex_casa', rarity: 'exclusive', icon: '🏰', bg: '#bae6fd', title: 'Casa Perfecta', message: '"Aquí sí encajan todas las piezas, sin necesitar Robux ni pelear con las paredes. 🏰"', capsuleColor: '#38bdf8' }
     ];
 
-    // ============================================================
-    // 2. CÓDIGOS SECRETOS (+ código maestro admin1234)
-    // ============================================================
     const SECRET_CODES = {
-      'mia': 6,
-      'kira': 6,
-      'argus': 6,
-      'cristobal': 8,
-      'mi niña': 10,
-      'hello kitty': 8,
-      'te quiero': 10,
-      'xi': 5,
-      'ti': 5,
-      'mxo': 7,
-      'ash': 5
+      'xi': 10, 'ti': 10, 'ash': 10,
+      'mia': 11, 'kira': 11, 'argus': 11,
+      'mxo': 12,
+      'cristobal': 13, 'hello kitty': 13,
+      'mi niña': 15, 'te quiero': 15
     };
 
-    // ============================================================
-    // 3. TRIVIAS: 6 PERSONALES (+4 ⭐) + 14 CULTURA GENERAL (+2 ⭐)
-    // ============================================================
-    const TRIVIAS = [
-      // Personales (+4 ⭐)
-      { id: 'p1', personal: true, reward: 4, q: '¿Cuál fue el álbum que alguna vez escuchamos juntos?', opts: ['Debí tirar más fotos', 'Un Verano Sin Ti', 'Nadie Sabe Lo Que Va a Pasar Mañana'], ans: 0 },
-      { id: 'p2', personal: true, reward: 4, q: '¿De qué color es el collar que lleva Kira?', opts: ['Rosado', 'Blanco', 'Negro'], ans: 1 },
-      { id: 'p3', personal: true, reward: 4, q: '¿Cuál es la gatita que lleva el collar rosa?', opts: ['Kira', 'Argus', 'Mia'], ans: 2 },
-      { id: 'p4', personal: true, reward: 4, q: '¿Qué tiene el capibara en la cabeza?', opts: ['Una flor', 'Naranja', 'Un gorrito'], ans: 1 },
-      { id: 'p5', personal: true, reward: 4, q: '¿Cómo se llama el gato atigrado?', opts: ['Argus', 'Milo', 'Simba'], ans: 0 },
-      { id: 'p6', personal: true, reward: 4, q: '¿Cuál fue la flor que a ambos nos gusta?', opts: ['Rosas', 'Girasoles', 'Lirios'], ans: 2 },
+    const SKINS = [
+      { id: 'default', name: 'Clásica Rosa', cost: 0 },
+      { id: 'pastel', name: 'Pastel Lavanda', cost: 40 },
+      { id: 'night', name: 'Noche Estrellada', cost: 60 },
+      { id: 'gold', name: 'Dorada VIP', cost: 120 },
+      { id: 'kitty', name: 'Skin Hello Kitty 🎀', cost: 200 }
+    ];
 
-      // Cultura general (+2 ⭐)
-      { id: 'g1', personal: false, reward: 2, q: '¿Cuántos días tiene una semana?', opts: ['5', '6', '7'], ans: 2 },
-      { id: 'g2', personal: false, reward: 2, q: '¿Cuál es el planeta más cercano al Sol?', opts: ['Venus', 'Mercurio', 'Marte'], ans: 1 },
-      { id: 'g3', personal: false, reward: 2, q: '¿Qué color sale al mezclar azul y amarillo?', opts: ['Verde', 'Morado', 'Naranja'], ans: 0 },
-      { id: 'g4', personal: false, reward: 2, q: '¿Cuántos colores tiene el arcoíris?', opts: ['6', '7', '8'], ans: 1 },
-      { id: 'g5', personal: false, reward: 2, q: '¿Cuál es el océano más grande del mundo?', opts: ['Atlántico', 'Índico', 'Pacífico'], ans: 2 },
-      { id: 'g6', personal: false, reward: 2, q: '¿Qué animal es conocido como el rey de la selva?', opts: ['León', 'Tigre', 'Elefante'], ans: 0 },
-      { id: 'g7', personal: false, reward: 2, q: '¿Cuál es la capital de Francia?', opts: ['Roma', 'París', 'Madrid'], ans: 1 },
-      { id: 'g8', personal: false, reward: 2, q: '¿Cuántos minutos tiene una hora?', opts: ['50', '60', '90'], ans: 1 },
-      { id: 'g9', personal: false, reward: 2, q: '¿Qué instrumento tiene teclas blancas y negras?', opts: ['Guitarra', 'Piano', 'Violín'], ans: 1 },
-      { id: 'g10', personal: false, reward: 2, q: '¿Cuál es el continente donde está Japón?', opts: ['Europa', 'Asia', 'África'], ans: 1 },
-      { id: 'g11', personal: false, reward: 2, q: '¿Qué gas respiramos principalmente para vivir?', opts: ['Oxígeno', 'Helio', 'Carbono'], ans: 0 },
-      { id: 'g12', personal: false, reward: 2, q: '¿Cuántas patas tiene una araña?', opts: ['6', '8', '10'], ans: 1 },
-      { id: 'g13', personal: false, reward: 2, q: '¿Cuál es el mes más corto del año?', opts: ['Enero', 'Febrero', 'Abril'], ans: 1 },
-      { id: 'g14', personal: false, reward: 2, q: '¿Qué estación del año sigue al verano?', opts: ['Otoño', 'Invierno', 'Primavera'], ans: 0 }
+    const SOUNDS = [
+      { id: 'classic', name: 'Pop Clásico', cost: 0 },
+      { id: 'crystal', name: 'Brillo Cristal', cost: 30 },
+      { id: 'kitty', name: 'Sonido Kawaii Kitty 🎀', cost: 100 }
+    ];
+
+    const DECOS = [
+      { id: 'none', name: 'Sin marco', cost: 0 },
+      { id: 'deco-sparkles', name: 'Brillitos Pastel', cost: 35 },
+      { id: 'deco-night', name: 'Aura Nocturna', cost: 45 },
+      { id: 'deco-gold', name: 'Marco Dorado', cost: 80 },
+      { id: 'deco-kitty', name: 'Orejitas y Bigotes Kitty 🎀', cost: 120 }
+    ];
+
+    const EMBLEMS = [
+      { id: 'Reina del Frío', cost: 0 },
+      { id: 'Team Mía', cost: 30 },
+      { id: 'Team Kira', cost: 30 },
+      { id: 'Arquitecta Profesional', cost: 30 },
+      { id: 'Ash', cost: 30 },
+      { id: 'Pulpito Rebelde', cost: 30 },
+      { id: 'Noctámbula VIP', cost: 30 },
+      { id: 'Estilosa', cost: 0, lockText: 'Logro' },
+      { id: 'Coleccionista Dorada', cost: 0, lockText: 'Logro' }
+    ];
+
+    const TRIVIAS = [
+      { id: 'p1', personal: true, q: '¿Qué hace Mía cuando se va al peluche y luego regresa contigo?', opts: ['Se duerme lejos', 'Lo amasa, ronronea y vuelve al pecho', 'Lo muerde'], ans: 1 },
+      { id: 'p2', personal: true, q: '¿Con qué animal comparaste cómo te quedan las puntas del pelo cuando se secan?', opts: ['Un pulpito', 'Una oveja', 'Un erizo'], ans: 0 },
+      { id: 'p3', personal: true, q: 'En Roblox, ¿qué es lo que te hace pelear tanto al construir casas?', opts: ['El lag', 'Los pases', 'El color'], ans: 1 },
+      { id: 'p4', personal: true, q: '¿Qué tipo de clima es tu favorito?', opts: ['Calor de playa', 'Frío, nublado y lluvia', 'Viento seco'], ans: 1 },
+      { id: 'p5', personal: true, q: 'Cuando alguno de los dos se siente mal, ¿qué frase clásica sale a flote?', opts: ['Sana, sana, colita de rana', 'Toma agua', 'A dormir'], ans: 0 },
+      { id: 'p6', personal: true, q: 'En Free Fire, ¿qué es lo que más te estresa?', opts: ['El mapa', 'Ver que los demás juegan mal', 'Las armas'], ans: 1 },
+      { id: 'p7', personal: true, q: '¿A qué hora más o menos dices que el clima bipolar ya pasa a un calor terrible?', opts: ['A las 8 AM', 'Como a las 4 PM', 'A medianoche'], ans: 1 },
+      { id: 'p8', personal: true, q: '¿Qué expresión típica sueles usar mucho cuando algo te da pereza o rabia?', opts: ['Ash', 'Meh', 'Puff'], ans: 0 },
+      { id: 'p9', personal: true, q: '¿Cuál es el nombre de tu gata?', opts: ['Kira', 'Mía', 'Luna'], ans: 1 },
+      { id: 'p10', personal: true, q: '¿Cuál es el nombre de la gata de Cristóbal?', opts: ['Mía', 'Kira', 'Nube'], ans: 1 },
+      { id: 'p11', personal: true, q: '¿Cómo se llama el gato atigrado del Gachapón?', opts: ['Argus', 'Simba', 'Milo'], ans: 0 },
+      { id: 'g1', personal: false, q: '¿Cuántas horas al día puede dormir un gato promedio?', opts: ['4 a 6 horas', '12 a 16 horas', '20 horas'], ans: 1 },
+      { id: 'g2', personal: false, q: '¿Cuál es la capital de Colombia?', opts: ['Medellín', 'Bogotá', 'Cali'], ans: 1 },
+      { id: 'g3', personal: false, q: '¿Cuál es el planeta más grande del sistema solar?', opts: ['Júpiter', 'Marte', 'Saturno'], ans: 0 },
+      { id: 'g4', personal: false, q: '¿Qué animal tiene tres corazones?', opts: ['El delfín', 'El pulpo', 'El león'], ans: 1 },
+      { id: 'g5', personal: false, q: '¿Cuántos colores tiene el arcoíris?', opts: ['6', '7', '8'], ans: 1 },
+      { id: 'g6', personal: false, q: '¿Cuál es el océano más grande del mundo?', opts: ['Atlántico', 'Índico', 'Pacífico'], ans: 2 },
+      { id: 'g7', personal: false, q: '¿Cuántos lados tiene un hexágono?', opts: ['5', '6', '8'], ans: 1 },
+      { id: 'g8', personal: false, q: '¿En qué continente está Japón?', opts: ['Europa', 'Asia', 'África'], ans: 1 },
+      { id: 'g9', personal: false, q: '¿Cuántos minutos tiene una hora?', opts: ['50', '60', '90'], ans: 1 },
+      { id: 'g10', personal: false, q: '¿Cómo se llama el satélite natural de la Tierra?', opts: ['El Sol', 'La Luna', 'Fobos'], ans: 1 },
+      { id: 'g11', personal: false, q: '¿Qué gas respiramos principalmente para vivir?', opts: ['Oxígeno', 'Helio', 'Nitrógeno'], ans: 0 },
+      { id: 'g12', personal: false, q: '¿Cuántas patas tiene una araña?', opts: ['6', '8', '10'], ans: 1 },
+      { id: 'g13', personal: false, q: '¿Qué estación del año sigue al verano?', opts: ['Otoño', 'Invierno', 'Primavera'], ans: 0 },
+      { id: 'g14', personal: false, q: '¿Qué color sale al mezclar azul y amarillo?', opts: ['Verde', 'Morado', 'Naranja'], ans: 0 }
+    ];
+
+    const ACHIEVEMENTS = [
+      { id: 'first_spin', title: 'Primera Tirada', desc: 'Haz tu primera tirada en el Gachapón (+20 ⭐)', rewardText: '+20 ⭐', check: s => s.spins >= 1 },
+      { id: 'collector5', title: 'Coleccionista', desc: 'Consigue 5 premios distintos (+25 ⭐)', rewardText: '+25 ⭐', check: s => Object.keys(s.owned).length >= 5 },
+      { id: 'streak3', title: 'Constante', desc: 'Racha de 3 días en el bono diario (+15 ⭐)', rewardText: '+15 ⭐', check: s => s.dailyStreak >= 3 },
+      { id: 'stylish', title: 'Compradora Oficial', desc: 'Compra una skin, sonido o marco (Emblema Estilosa)', rewardText: 'Estilosa', check: s => (s.skins.length > 1 || s.sounds.length > 1 || s.decos.length > 1) },
+      { id: 'gamer5', title: 'Sin Parar', desc: 'Completa 5 minijuegos en total (+25 ⭐)', rewardText: '+25 ⭐', check: s => s.gamesWon >= 5 },
+      { id: 'ws_special', title: 'Ojo de Lince', desc: 'Completa el Reto Especial de Sopa de Letras', rewardText: 'Mía Corona 👑', check: s => !!s.owned['ex_mia_corona'] },
+      { id: 'pz_special', title: 'Arquitecta Oficial', desc: 'Completa el Reto Especial de Rompecabezas', rewardText: 'Casa Perfecta 🏰', check: s => !!s.owned['ex_casa'] },
+      { id: 'trivia_streak5', title: 'Sin Filtro', desc: 'Acierta 5 preguntas personales seguidas (+30 ⭐)', rewardText: '+30 ⭐', check: s => s.personalStreak >= 5 },
+      { id: 'all_done', title: 'Coleccionista Dorada', desc: 'Consigue todos los premios', rewardText: 'Emblema Dorado', check: s => Object.keys(s.owned).length >= prizes.length }
     ];
 
     // ============================================================
-    // 4. ESTADO GUARDADO EN LOCALSTORAGE (Mantiene v2 intacto)
+    // 3. ESTADO PERSISTENTE (localStorage)
     // ============================================================
-    const STORAGE_KEY = 'gachapon_luu_collected_v2';
-    const STATS_KEY = 'gachapon_luu_stats_v1';
-
-    let collected = new Set();
-    try {
-      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
-      if (Array.isArray(saved)) collected = new Set(saved);
-    } catch (_) {}
-
-    let stats = {
-      coins: 10,
+    let state = {
+      coins: 15,
       spins: 0,
-      lastDaily: '',
+      owned: {},
       usedCodes: [],
-      solvedTrivias: [],
-      triviaDay: '',
-      triviaCountToday: 0,
+      claimedAchs: [],
+      reworkClaimed: '',
+      lastDaily: '',
+      dailyStreak: 0,
+      skins: ['default'],
+      activeSkin: 'default',
+      sounds: ['classic'],
+      activeSound: 'classic',
+      decos: ['none'],
+      activeDeco: 'none',
+      emblems: ['Reina del Frío'],
+      activeEmblem: 'Reina del Frío',
+      activeAvatar: 'kitty',
+      unlockedDiffs: ['easy'],
+      gamesWon: 0,
+      triviaStreak: 0,
+      personalStreak: 0,
       muted: false
     };
+
     try {
-      const savedStats = JSON.parse(localStorage.getItem(STATS_KEY) || 'null');
-      if (savedStats && typeof savedStats === 'object') {
-        stats = { ...stats, ...savedStats };
-      }
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+      if (saved && typeof saved === 'object') state = { ...state, ...saved };
     } catch (_) {}
 
-    function saveCollected() {
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify([...collected])); } catch (_) {}
-    }
-    function saveStats() {
-      try { localStorage.setItem(STATS_KEY, JSON.stringify(stats)); } catch (_) {}
+    function save() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
     }
 
     function todayKey() {
       const d = new Date();
       return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
     }
-
-    function ensureTriviaDay() {
-      const tk = todayKey();
-      if (stats.triviaDay !== tk) {
-        stats.triviaDay = tk;
-        stats.triviaCountToday = 0;
-        saveStats();
-      }
+    function yesterdayKey() {
+      const d = new Date(Date.now() - 86400000);
+      return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
     }
 
+    function applySkin() {
+      document.body.className = state.activeSkin === 'default' ? '' : `skin-${state.activeSkin}`;
+    }
+    applySkin();
+
     // ============================================================
-    // 5. SONIDOS CON WEB AUDIO API
+    // 4. SONIDOS (WEB AUDIO API)
     // ============================================================
     let audioCtx = null;
     function getAudioCtx() {
@@ -944,83 +1243,38 @@
       if (audioCtx.state === 'suspended') audioCtx.resume();
       return audioCtx;
     }
-
-    function playTone(freq, dur, type = 'sine', vol = 0.08, delay = 0) {
-      if (stats.muted) return;
+    function tone(freq, dur, type = 'sine', vol = 0.08, delay = 0) {
+      if (state.muted) return;
       try {
         const ctx = getAudioCtx();
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = type;
-        osc.frequency.setValueAtTime(freq, ctx.currentTime + delay);
-        gain.gain.setValueAtTime(vol, ctx.currentTime + delay);
-        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + delay + dur);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start(ctx.currentTime + delay);
-        osc.stop(ctx.currentTime + delay + dur);
+        const o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = type; o.frequency.setValueAtTime(freq, ctx.currentTime + delay);
+        g.gain.setValueAtTime(vol, ctx.currentTime + delay);
+        g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + delay + dur);
+        o.connect(g); g.connect(ctx.destination);
+        o.start(ctx.currentTime + delay); o.stop(ctx.currentTime + delay + dur);
       } catch (_) {}
     }
-
-    function sfxTick() { playTone(520 + Math.random() * 80, 0.045, 'triangle', 0.04); }
-    function sfxPop() { playTone(320, 0.08, 'sine', 0.1); playTone(640, 0.12, 'sine', 0.08, 0.04); }
-    function sfxWin() { playTone(523, 0.14, 'sine', 0.08, 0); playTone(659, 0.14, 'sine', 0.08, 0.08); playTone(784, 0.24, 'sine', 0.08, 0.16); }
-    function sfxSpecial() { [523, 659, 784, 1046].forEach((f, i) => playTone(f, 0.24, 'triangle', 0.09, i * 0.09)); }
-    function sfxWrong() { playTone(260, 0.16, 'sine', 0.06, 0); playTone(220, 0.2, 'sine', 0.05, 0.1); }
-
-    // ============================================================
-    // 6. PROBABILIDADES (55% nuevo / 45% repetido en normal; Suerte x2.5 = 100% nuevo)
-    // ============================================================
-    function getPrizeWeight(p, progress, isLucky) {
-      let w = 1.0;
-      if (p.spicy) {
-        w = progress >= 0.5 ? 0.35 : 0.15;
-        if (isLucky) w *= 2.5;
-      } else if (p.special) {
-        w = progress >= 0.5 ? 0.60 : 0.30;
-        if (isLucky) w *= 2.5;
-      } else if (p.mystery) {
-        w = 0.75;
+    function sfxTick() { tone(520 + Math.random() * 60, 0.04, 'triangle', 0.035); }
+    function sfxOpen() {
+      if (state.activeSound === 'kitty') {
+        [784, 988, 1175, 1318, 1568].forEach((f, i) => tone(f, 0.16, 'sine', 0.09, i * 0.06));
+      } else if (state.activeSound === 'crystal') {
+        [659, 880, 1318].forEach((f, i) => tone(f, 0.2, 'triangle', 0.08, i * 0.07));
+      } else {
+        tone(340, 0.08, 'sine', 0.09); tone(660, 0.12, 'sine', 0.08, 0.04);
       }
-      return w;
     }
-
-    function rollPrize(isLucky = false) {
-      const unowned = prizes.filter(p => !collected.has(p.id));
-      const owned = prizes.filter(p => collected.has(p.id));
-      if (unowned.length === 0) {
-        return { prize: prizes[Math.floor(Math.random() * prizes.length)], isRepeat: true };
-      }
-
-      if (!isLucky) {
-        const pickNew = owned.length === 0 || Math.random() < 0.55;
-        if (!pickNew) {
-          return { prize: owned[Math.floor(Math.random() * owned.length)], isRepeat: true };
-        }
-      }
-
-      const progress = collected.size / prizes.length;
-      const weights = unowned.map(p => getPrizeWeight(p, progress, isLucky));
-      const total = weights.reduce((a, b) => a + b, 0);
-      let r = Math.random() * total;
-      for (let i = 0; i < unowned.length; i++) {
-        r -= weights[i];
-        if (r <= 0) return { prize: unowned[i], isRepeat: false };
-      }
-      return { prize: unowned[0], isRepeat: false };
-    }
+    function sfxWin() { [523, 659, 784].forEach((f, i) => tone(f, 0.14, 'sine', 0.08, i * 0.08)); }
+    function sfxWrong() { tone(250, 0.15, 'sine', 0.06); tone(210, 0.18, 'sine', 0.05, 0.09); }
 
     // ============================================================
-    // 7. FONDO Y CONFETI
+    // 5. FONDO Y CONFETI
     // ============================================================
-    const bgCanvas = document.getElementById('bg-canvas');
-    const bgCtx = bgCanvas.getContext('2d');
-    const cfCanvas = document.getElementById('confetti-canvas');
-    const cfCtx = cfCanvas.getContext('2d');
-    let bgW = 0, bgH = 0, bgTime = 0;
-    const bgItems = [];
-    const confettis = [];
-
+    const bgCanvas = document.getElementById('bg-canvas'), bgCtx = bgCanvas.getContext('2d');
+    const cfCanvas = document.getElementById('confetti-canvas'), cfCtx = cfCanvas.getContext('2d');
+    let bgW = 0, bgH = 0, bgT = 0;
+    const bgItems = [], confettis = [];
     function resizeBg() {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       bgW = window.innerWidth; bgH = window.innerHeight;
@@ -1028,32 +1282,22 @@
       bgCanvas.height = cfCanvas.height = bgH * dpr;
       bgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
       cfCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      if (bgItems.length === 0) {
-        for (let i = 0; i < 20; i++) {
-          bgItems.push({ x: Math.random() * bgW, y: Math.random() * bgH, s: Math.random() * 8 + 6, vy: -(Math.random() * 0.35 + 0.15), a: Math.random() * 0.22 + 0.1, p: Math.random() * Math.PI * 2, isStar: Math.random() > 0.6 });
+      if (!bgItems.length) {
+        for (let i = 0; i < 18; i++) {
+          bgItems.push({ x: Math.random() * bgW, y: Math.random() * bgH, s: 7 + Math.random() * 8, vy: -(0.18 + Math.random() * 0.3), a: 0.12 + Math.random() * 0.18, p: Math.random() * 6 });
         }
       }
     }
-    window.addEventListener('resize', resizeBg);
-    resizeBg();
-
-    function spawnConfetti(count = 36) {
-      const colors = ['#ff9ebb', '#ffd166', '#bce4ff', '#d7b8ff', '#a7e8d0', '#ff758f'];
-      for (let i = 0; i < count; i++) {
-        const ang = Math.random() * Math.PI * 2;
-        const spd = 3 + Math.random() * 5.5;
-        confettis.push({
-          x: bgW / 2, y: bgH / 2,
-          vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 2,
-          s: 5 + Math.random() * 6, c: colors[i % colors.length],
-          rot: Math.random() * Math.PI, vr: (Math.random() - 0.5) * 0.25,
-          life: 1
-        });
+    window.addEventListener('resize', resizeBg); resizeBg();
+    function spawnConfetti(n = 30) {
+      const cols = ['#ff9ebb', '#ffd166', '#bce4ff', '#d7b8ff', '#a7e8d0', '#ff758f'];
+      for (let i = 0; i < n; i++) {
+        const a = Math.random() * Math.PI * 2, spd = 3 + Math.random() * 5;
+        confettis.push({ x: bgW / 2, y: bgH / 2, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd - 2, s: 5 + Math.random() * 5, c: cols[i % cols.length], rot: Math.random() * 3, vr: (Math.random() - 0.5) * 0.25, life: 1 });
       }
     }
-
-    function drawMiniHeart(ctx, x, y, s, color, alpha = 1) {
-      ctx.save(); ctx.translate(x, y); ctx.globalAlpha = alpha; ctx.fillStyle = color;
+    function drawHeart(ctx, x, y, s, color, a = 1) {
+      ctx.save(); ctx.translate(x, y); ctx.globalAlpha = a; ctx.fillStyle = color;
       ctx.beginPath(); ctx.moveTo(0, s * 0.3);
       ctx.bezierCurveTo(0, -s * 0.2, -s * 0.65, -s * 0.2, -s * 0.65, s * 0.25);
       ctx.bezierCurveTo(-s * 0.65, s * 0.65, 0, s * 0.95, 0, s * 1.1);
@@ -1061,21 +1305,14 @@
       ctx.bezierCurveTo(s * 0.65, -s * 0.2, 0, -s * 0.2, 0, s * 0.3);
       ctx.fill(); ctx.restore();
     }
-
-    function animateBg() {
-      bgTime += 0.016;
+    function loopBg() {
+      bgT += 0.016;
       bgCtx.clearRect(0, 0, bgW, bgH);
-      for (const it of bgItems) {
-        it.y += it.vy; it.x += Math.sin(bgTime * 0.9 + it.p) * 0.25;
-        if (it.y < -30) { it.y = bgH + 30; it.x = Math.random() * bgW; }
-        if (it.isStar) {
-          bgCtx.save(); bgCtx.globalAlpha = it.a; bgCtx.fillStyle = '#ffc2d6';
-          bgCtx.beginPath(); bgCtx.arc(it.x, it.y, it.s * 0.35, 0, Math.PI * 2); bgCtx.fill(); bgCtx.restore();
-        } else {
-          drawMiniHeart(bgCtx, it.x, it.y, it.s, '#ff9ebb', it.a);
-        }
-      }
-
+      bgItems.forEach(it => {
+        it.y += it.vy; it.x += Math.sin(bgT + it.p) * 0.22;
+        if (it.y < -25) { it.y = bgH + 25; it.x = Math.random() * bgW; }
+        drawHeart(bgCtx, it.x, it.y, it.s, state.activeSkin === 'gold' ? '#fbbf24' : '#ff9ebb', it.a);
+      });
       cfCtx.clearRect(0, 0, bgW, bgH);
       for (let i = confettis.length - 1; i >= 0; i--) {
         const c = confettis[i];
@@ -1084,614 +1321,786 @@
         cfCtx.save(); cfCtx.globalAlpha = c.life; cfCtx.translate(c.x, c.y); cfCtx.rotate(c.rot);
         cfCtx.fillStyle = c.c; cfCtx.fillRect(-c.s / 2, -c.s / 2, c.s, c.s * 0.7); cfCtx.restore();
       }
-      requestAnimationFrame(animateBg);
+      requestAnimationFrame(loopBg);
     }
-    animateBg();
+    loopBg();
 
     // ============================================================
-    // 8. MÁQUINA GACHAPON
+    // 6. MÁQUINA GACHAPÓN (Con skin Hello Kitty)
     // ============================================================
-    const mCanvas = document.getElementById('machine-canvas');
-    const mCtx = mCanvas.getContext('2d');
+    const mCanvas = document.getElementById('machine-canvas'), mCtx = mCanvas.getContext('2d');
     const mDpr = Math.min(window.devicePixelRatio || 1, 2);
-    mCanvas.width = 240 * mDpr; mCanvas.height = 320 * mDpr;
+    mCanvas.width = 224 * mDpr; mCanvas.height = 296 * mDpr;
     mCtx.setTransform(mDpr, 0, 0, mDpr, 0, 0);
-
-    let knobAngle = 0, isSpinning = false, dropBall = null;
+    let knobAng = 0, isSpinning = false, dropBall = null;
     const balls = [
-      { ox: 80, oy: 136, r: 20, c: '#ff9ebb', p: 0 },
-      { ox: 120, oy: 144, r: 21, c: '#ffd166', p: 1 },
-      { ox: 160, oy: 134, r: 20, c: '#bce4ff', p: 2 },
-      { ox: 96, oy: 106, r: 20, c: '#e2d4f5', p: 3 },
-      { ox: 144, oy: 108, r: 20, c: '#f7c59f', p: 4 },
-      { ox: 120, oy: 82, r: 19, c: '#d94c66', p: 5 }
+      { ox: 76, oy: 126, r: 19, c: '#ff9ebb', p: 0 },
+      { ox: 112, oy: 134, r: 20, c: '#ffd166', p: 1 },
+      { ox: 148, oy: 124, r: 19, c: '#bce4ff', p: 2 },
+      { ox: 92, oy: 98, r: 19, c: '#e2d4f5', p: 3 },
+      { ox: 134, oy: 100, r: 19, c: '#f7c59f', p: 4 }
     ];
-
-    function drawCapsule(ctx, x, y, r, topColor) {
+    function drawCap(ctx, x, y, r, color) {
       ctx.save(); ctx.translate(x, y);
       ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fillStyle = '#fff'; ctx.fill();
-      ctx.lineWidth = 2.4; ctx.strokeStyle = '#754b58'; ctx.stroke();
-      ctx.beginPath(); ctx.arc(0, 0, r - 1.2, Math.PI, 0, false); ctx.closePath(); ctx.fillStyle = topColor; ctx.fill();
+      ctx.lineWidth = 2.2; ctx.strokeStyle = '#754b58'; ctx.stroke();
+      ctx.beginPath(); ctx.arc(0, 0, r - 1, Math.PI, 0, false); ctx.closePath(); ctx.fillStyle = color; ctx.fill();
       ctx.beginPath(); ctx.moveTo(-r + 1.5, 0); ctx.lineTo(r - 1.5, 0); ctx.stroke();
-      ctx.fillStyle = 'rgba(255,255,255,0.65)';
-      ctx.beginPath(); ctx.ellipse(-r * 0.38, -r * 0.38, r * 0.28, r * 0.14, -0.5, 0, Math.PI * 2); ctx.fill();
+      if (state.activeSkin === 'kitty') {
+        ctx.fillStyle = '#ff4d88';
+        ctx.beginPath(); ctx.arc(0, -r * 0.45, 3.5, 0, Math.PI * 2); ctx.fill();
+      }
       ctx.restore();
     }
-
-    function drawMachine() {
-      mCtx.clearRect(0, 0, 240, 320);
+    function loopMachine() {
+      mCtx.clearRect(0, 0, 224, 296);
+      const bodyColors = {
+        default: ['#ffb0c8', '#ff7da4'],
+        pastel: ['#e9d5ff', '#c084fc'],
+        night: ['#4c1d95', '#831843'],
+        gold: ['#fde68a', '#f59e0b'],
+        kitty: ['#fff0f5', '#ff6699']
+      }[state.activeSkin] || ['#ffb0c8', '#ff7da4'];
       const outline = '#754b58';
-      mCtx.fillStyle = 'rgba(180,100,128,0.2)';
-      mCtx.beginPath(); mCtx.ellipse(120, 306, 88, 11, 0, 0, Math.PI * 2); mCtx.fill();
-      mCtx.fillStyle = 'rgba(255,255,255,0.58)'; mCtx.strokeStyle = outline; mCtx.lineWidth = 3.8;
-      mCtx.beginPath(); mCtx.roundRect(38, 28, 164, 150, 62); mCtx.fill(); mCtx.stroke();
-      for (const b of balls) {
-        const jx = isSpinning ? Math.sin(bgTime * 28 + b.p * 2) * 12 : 0;
-        const jy = isSpinning ? Math.cos(bgTime * 24 + b.p * 1.7) * 10 : 0;
-        drawCapsule(mCtx, b.ox + jx, b.oy + jy, b.r, b.c);
+      mCtx.fillStyle = 'rgba(180,100,128,0.18)';
+      mCtx.beginPath(); mCtx.ellipse(112, 284, 82, 10, 0, 0, Math.PI * 2); mCtx.fill();
+      mCtx.fillStyle = 'rgba(255,255,255,0.62)'; mCtx.strokeStyle = outline; mCtx.lineWidth = 3.4;
+      mCtx.beginPath(); mCtx.roundRect(34, 26, 156, 140, 58); mCtx.fill(); mCtx.stroke();
+      balls.forEach(b => {
+        const jx = isSpinning ? Math.sin(bgT * 28 + b.p * 2) * 10 : 0;
+        const jy = isSpinning ? Math.cos(bgT * 24 + b.p * 1.7) * 8 : 0;
+        drawCap(mCtx, b.ox + jx, b.oy + jy, b.r, state.activeSkin === 'kitty' ? '#ff6699' : b.c);
+      });
+      mCtx.fillStyle = bodyColors[1]; mCtx.beginPath(); mCtx.roundRect(48, 10, 128, 24, 12); mCtx.fill(); mCtx.stroke();
+      if (state.activeSkin === 'kitty') {
+        mCtx.font = 'bold 20px system-ui'; mCtx.textAlign = 'center'; mCtx.fillText('🎀', 112, 26);
+      } else {
+        drawHeart(mCtx, 112, 16, 7.5, '#fff', 0.95);
       }
-      mCtx.fillStyle = 'rgba(255,255,255,0.45)';
-      mCtx.beginPath(); mCtx.ellipse(76, 72, 14, 32, 0.35, 0, Math.PI * 2); mCtx.fill();
-      mCtx.fillStyle = '#ff9ebb'; mCtx.strokeStyle = outline; mCtx.lineWidth = 3.8;
-      mCtx.beginPath(); mCtx.roundRect(54, 10, 132, 26, 13); mCtx.fill(); mCtx.stroke();
-      drawMiniHeart(mCtx, 120, 17, 8, '#fff', 0.95);
-      const bg = mCtx.createLinearGradient(42, 170, 198, 302);
-      bg.addColorStop(0, '#ffb0c8'); bg.addColorStop(1, '#ff7da4');
-      mCtx.fillStyle = bg; mCtx.beginPath(); mCtx.roundRect(42, 164, 156, 138, 22); mCtx.fill(); mCtx.stroke();
-      mCtx.fillStyle = '#fff5f8'; mCtx.beginPath(); mCtx.roundRect(56, 176, 128, 56, 15); mCtx.fill(); mCtx.stroke();
-      mCtx.save(); mCtx.translate(120, 204); mCtx.rotate(knobAngle);
-      mCtx.fillStyle = '#fff'; mCtx.strokeStyle = outline; mCtx.lineWidth = 3.2;
-      mCtx.beginPath(); mCtx.arc(0, 0, 20, 0, Math.PI * 2); mCtx.fill(); mCtx.stroke();
-      mCtx.fillStyle = '#ff7da4'; mCtx.beginPath(); mCtx.roundRect(-18, -5.5, 36, 11, 5.5); mCtx.fill(); mCtx.stroke();
+      const g = mCtx.createLinearGradient(38, 158, 186, 280);
+      g.addColorStop(0, bodyColors[0]); g.addColorStop(1, bodyColors[1]);
+      mCtx.fillStyle = g; mCtx.beginPath(); mCtx.roundRect(38, 154, 148, 126, 20); mCtx.fill(); mCtx.stroke();
+      mCtx.fillStyle = '#fff5f8'; mCtx.beginPath(); mCtx.roundRect(52, 166, 120, 50, 14); mCtx.fill(); mCtx.stroke();
+      mCtx.save(); mCtx.translate(112, 191); mCtx.rotate(knobAng);
+      mCtx.fillStyle = '#fff'; mCtx.lineWidth = 3; mCtx.beginPath(); mCtx.arc(0, 0, 18, 0, Math.PI * 2); mCtx.fill(); mCtx.stroke();
+      mCtx.fillStyle = bodyColors[1]; mCtx.beginPath(); mCtx.roundRect(-16, -5, 32, 10, 5); mCtx.fill(); mCtx.stroke();
       mCtx.restore();
-      mCtx.fillStyle = '#754b58'; mCtx.beginPath(); mCtx.roundRect(76, 246, 88, 44, 13); mCtx.fill();
-      mCtx.fillStyle = 'rgba(255,255,255,0.16)'; mCtx.beginPath(); mCtx.roundRect(80, 250, 80, 18, 9); mCtx.fill();
-      if (dropBall) drawCapsule(mCtx, 120, dropBall.y, 18, dropBall.color);
-      requestAnimationFrame(drawMachine);
+      mCtx.fillStyle = '#754b58'; mCtx.beginPath(); mCtx.roundRect(70, 228, 84, 40, 12); mCtx.fill();
+      if (dropBall) drawCap(mCtx, 112, dropBall.y, 17, dropBall.color);
+      requestAnimationFrame(loopMachine);
     }
-    drawMachine();
+    loopMachine();
 
     // ============================================================
-    // 9. DIBUJO DE PELUCHES / ICONOS
+    // 7. RENDER DE PELUCHES / ICONOS
     // ============================================================
-    function drawMiniEnvelope(ctx, x, y, color = '#fffaf5') {
-      ctx.save(); ctx.translate(x, y); ctx.fillStyle = color; ctx.strokeStyle = '#754b58'; ctx.lineWidth = 2.6;
-      ctx.beginPath(); ctx.roundRect(-26, -17, 52, 34, 6); ctx.fill(); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(-24, -14); ctx.lineTo(0, 4); ctx.lineTo(24, -14); ctx.stroke();
-      drawMiniHeart(ctx, 0, -2, 8, '#ff6f99', 1); ctx.restore();
-    }
-
-    function renderPlushOnCanvas(canvas, id, withEnvelope = true) {
+    function renderPlush(canvas, id) {
       const ctx = canvas.getContext('2d');
       const w = 220, h = 210, dpr = Math.min(window.devicePixelRatio || 1, 2);
       canvas.width = w * dpr; canvas.height = h * dpr;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, w, h);
-      const outline = '#6e4954'; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
-      ctx.save(); ctx.translate(110, 112);
-      const g = ctx.createRadialGradient(0, 0, 10, 0, 0, 88);
-      g.addColorStop(0, id === 'kitty_special' ? 'rgba(255,240,180,0.96)' : 'rgba(255,255,255,0.92)');
-      g.addColorStop(1, 'rgba(255,255,255,0)');
-      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, 88, 0, Math.PI * 2); ctx.fill();
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+      const item = prizes.find(p => p.id === id) || prizes[0];
+      const outline = '#6e4954';
+      ctx.save(); ctx.translate(110, 106);
 
-      const item = prizes.find(p => p.id === id);
+      const glow = ctx.createRadialGradient(0, 0, 12, 0, 0, 86);
+      glow.addColorStop(0, item.rarity === 'exclusive' ? 'rgba(254,240,138,0.9)' : 'rgba(255,255,255,0.9)');
+      glow.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(0, 0, 86, 0, Math.PI * 2); ctx.fill();
 
       if (id === 'kitty' || id === 'kitty_special') {
-        const isSpec = id === 'kitty_special';
-        ctx.fillStyle = isSpec ? '#ffd166' : '#ff8fab'; ctx.strokeStyle = outline; ctx.lineWidth = 3;
-        ctx.beginPath(); ctx.ellipse(0, 46, 36, 32, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-        for (const s of [-1, 1]) {
-          ctx.fillStyle = '#fffafb'; ctx.beginPath(); ctx.moveTo(s * 24, -42); ctx.quadraticCurveTo(s * 48, -72, s * 56, -46); ctx.quadraticCurveTo(s * 60, -26, s * 46, -16); ctx.closePath(); ctx.fill(); ctx.stroke();
-        }
-        ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.ellipse(0, -10, 56, 44, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = '#4a2f38'; ctx.beginPath(); ctx.ellipse(-22, -8, 4.5, 6, 0, 0, Math.PI * 2); ctx.ellipse(22, -8, 4.5, 6, 0, 0, Math.PI * 2); ctx.fill();
+        const spec = id === 'kitty_special';
+        ctx.fillStyle = spec ? '#ffd166' : '#ff8fab'; ctx.strokeStyle = outline; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.ellipse(0, 44, 34, 30, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        for (const s of [-1, 1]) { ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(s * 24, -40); ctx.quadraticCurveTo(s * 46, -70, s * 54, -44); ctx.quadraticCurveTo(s * 56, -24, s * 44, -14); ctx.closePath(); ctx.fill(); ctx.stroke(); }
+        ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.ellipse(0, -10, 52, 42, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#4a2f38'; ctx.beginPath(); ctx.ellipse(-20, -8, 4.5, 6, 0, 0, Math.PI * 2); ctx.ellipse(20, -8, 4.5, 6, 0, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = '#ffd166'; ctx.beginPath(); ctx.ellipse(0, 0, 6, 4, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-        ctx.lineWidth = 2.2;
-        for (const s of [-1, 1]) { ctx.beginPath(); ctx.moveTo(s * 44, -8); ctx.lineTo(s * 62, -12); ctx.moveTo(s * 46, 0); ctx.lineTo(s * 64, 2); ctx.stroke(); }
-        ctx.save(); ctx.translate(32, -40); ctx.rotate(0.32);
-        ctx.fillStyle = isSpec ? '#ff5d8f' : '#f24c66';
-        ctx.beginPath(); ctx.ellipse(-12, 0, 12, 8, 0, 0, Math.PI * 2); ctx.ellipse(12, 0, 12, 8, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-        ctx.beginPath(); ctx.arc(0, 0, 6, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.restore();
-        if (isSpec) {
-          ctx.fillStyle = '#ffd166'; ctx.strokeStyle = outline; ctx.lineWidth = 2.4;
-          ctx.beginPath(); ctx.moveTo(-22, -54); ctx.lineTo(-18, -76); ctx.lineTo(-6, -64); ctx.lineTo(0, -80); ctx.lineTo(6, -64); ctx.lineTo(18, -76); ctx.lineTo(22, -54); ctx.closePath(); ctx.fill(); ctx.stroke();
-        }
-        if (withEnvelope) drawMiniEnvelope(ctx, 0, 52, isSpec ? '#fff8df' : '#fffaf5');
+        ctx.save(); ctx.translate(30, -38); ctx.rotate(0.32); ctx.fillStyle = spec ? '#ff5d8f' : '#f24c66';
+        ctx.beginPath(); ctx.ellipse(-11, 0, 11, 7, 0, 0, Math.PI * 2); ctx.ellipse(11, 0, 11, 7, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.arc(0, 0, 5.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.restore();
       } else if (id === 'bear') {
         ctx.strokeStyle = outline; ctx.lineWidth = 3; ctx.fillStyle = '#d9a074';
-        ctx.beginPath(); ctx.ellipse(0, 44, 38, 34, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-        for (const s of [-1, 1]) { ctx.fillStyle = '#d9a074'; ctx.beginPath(); ctx.arc(s * 36, -40, 16, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#f3d2b3'; ctx.beginPath(); ctx.arc(s * 36, -40, 8, 0, Math.PI * 2); ctx.fill(); }
-        ctx.fillStyle = '#d9a074'; ctx.beginPath(); ctx.ellipse(0, -12, 48, 40, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = '#f3d2b3'; ctx.beginPath(); ctx.ellipse(0, 0, 18, 14, 0, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#4a2f38'; ctx.beginPath(); ctx.arc(-18, -14, 4.5, 0, Math.PI * 2); ctx.arc(18, -14, 4.5, 0, Math.PI * 2); ctx.fill();
-        ctx.beginPath(); ctx.ellipse(0, -3, 5.5, 4, 0, 0, Math.PI * 2); ctx.fill();
-        if (withEnvelope) drawMiniEnvelope(ctx, 0, 50);
-      } else if (id === 'star') {
-        ctx.strokeStyle = outline; ctx.lineWidth = 3; ctx.fillStyle = '#ffe588';
-        ctx.beginPath();
-        for (let i = 0; i < 10; i++) { const r = i % 2 === 0 ? 58 : 30, a = -Math.PI / 2 + (Math.PI * i) / 5; const x = Math.cos(a) * r, y = Math.sin(a) * r - 6; if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); }
-        ctx.closePath(); ctx.fill(); ctx.stroke();
-        ctx.beginPath(); ctx.arc(-14, -10, 6, 0.2, Math.PI - 0.2); ctx.stroke();
-        ctx.beginPath(); ctx.arc(14, -10, 6, 0.2, Math.PI - 0.2); ctx.stroke();
-        ctx.fillStyle = 'rgba(255,142,174,0.6)'; ctx.beginPath(); ctx.ellipse(-22, 0, 8, 5, 0, 0, Math.PI * 2); ctx.ellipse(22, 0, 8, 5, 0, 0, Math.PI * 2); ctx.fill();
-        if (withEnvelope) drawMiniEnvelope(ctx, 0, 48);
-      } else if (id === 'cloud') {
-        ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(-30, -4, 24, 0, Math.PI * 2); ctx.arc(0, -20, 30, 0, Math.PI * 2); ctx.arc(30, -4, 24, 0, Math.PI * 2); ctx.arc(0, 8, 28, 0, Math.PI * 2); ctx.fill();
-        ctx.beginPath(); ctx.ellipse(0, -2, 54, 34, 0, 0, Math.PI * 2); ctx.strokeStyle = '#9fd3f7'; ctx.lineWidth = 3; ctx.stroke();
-        ctx.fillStyle = '#4a2f38'; ctx.beginPath(); ctx.arc(-16, -6, 4.2, 0, Math.PI * 2); ctx.arc(16, -6, 4.2, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = 'rgba(255,160,190,0.6)'; ctx.beginPath(); ctx.ellipse(-26, 4, 8, 5, 0, 0, Math.PI * 2); ctx.ellipse(26, 4, 8, 5, 0, 0, Math.PI * 2); ctx.fill();
-        if (withEnvelope) drawMiniEnvelope(ctx, 0, 46);
+        for (const s of [-1, 1]) { ctx.beginPath(); ctx.arc(s * 34, -38, 15, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
+        ctx.beginPath(); ctx.ellipse(0, -10, 46, 38, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#f3d2b3'; ctx.beginPath(); ctx.ellipse(0, 2, 16, 12, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#4a2f38'; ctx.beginPath(); ctx.arc(-16, -12, 4.5, 0, Math.PI * 2); ctx.arc(16, -12, 4.5, 0, Math.PI * 2); ctx.fill();
+      } else if (id === 'cat_white' || id === 'cat_fluffy' || id === 'cat_tabby') {
+        const col = id === 'cat_white' ? '#fff' : (id === 'cat_fluffy' ? '#e8dfd8' : '#c29e78');
+        ctx.strokeStyle = outline; ctx.lineWidth = 3; ctx.fillStyle = col;
+        for (const s of [-1, 1]) { ctx.beginPath(); ctx.moveTo(s * 20, -38); ctx.lineTo(s * 42, -66); ctx.lineTo(s * 46, -22); ctx.closePath(); ctx.fill(); ctx.stroke(); }
+        ctx.beginPath(); ctx.ellipse(0, -8, 48, 38, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#4a2f38'; ctx.beginPath(); ctx.arc(-16, -8, 5, 0, Math.PI * 2); ctx.arc(16, -8, 5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#ff99b6'; ctx.beginPath(); ctx.ellipse(0, 2, 5, 3.6, 0, 0, Math.PI * 2); ctx.fill();
       } else if (id === 'capy') {
         ctx.strokeStyle = outline; ctx.lineWidth = 3; ctx.fillStyle = '#c4936a';
-        ctx.beginPath(); ctx.ellipse(0, 44, 40, 32, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-        for (const s of [-1, 1]) { ctx.beginPath(); ctx.arc(s * 28, -40, 9, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
-        ctx.beginPath(); ctx.ellipse(0, -8, 48, 38, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = '#9e704c'; ctx.beginPath(); ctx.ellipse(0, 6, 22, 16, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-        ctx.strokeStyle = '#4a2f38'; ctx.beginPath(); ctx.moveTo(-24, -14); ctx.lineTo(-12, -14); ctx.moveTo(12, -14); ctx.lineTo(24, -14); ctx.stroke();
-        ctx.fillStyle = '#ff9838'; ctx.strokeStyle = outline; ctx.lineWidth = 2.5;
-        ctx.beginPath(); ctx.arc(0, -52, 12, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = '#5eb55e'; ctx.beginPath(); ctx.ellipse(6, -64, 7, 3.5, -0.5, 0, Math.PI * 2); ctx.fill();
-        if (withEnvelope) drawMiniEnvelope(ctx, 0, 52);
-      } else if (id === 'cat_white') {
-        ctx.strokeStyle = outline; ctx.lineWidth = 3; ctx.fillStyle = '#fff';
-        ctx.beginPath(); ctx.ellipse(0, 46, 36, 32, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-        for (const s of [-1, 1]) {
-          ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(s * 20, -40); ctx.lineTo(s * 42, -68); ctx.lineTo(s * 46, -24); ctx.closePath(); ctx.fill(); ctx.stroke();
-          ctx.fillStyle = '#ffd6e2'; ctx.beginPath(); ctx.moveTo(s * 26, -38); ctx.lineTo(s * 39, -56); ctx.lineTo(s * 41, -30); ctx.closePath(); ctx.fill();
-        }
-        ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.ellipse(0, -10, 48, 38, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = '#7ea8be'; ctx.beginPath(); ctx.arc(-18, -10, 6.2, 0, Math.PI * 2); ctx.arc(18, -10, 6.2, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#31444f'; ctx.beginPath(); ctx.arc(-18, -10, 3.1, 0, Math.PI * 2); ctx.arc(18, -10, 3.1, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(-20, -12, 1.8, 0, Math.PI * 2); ctx.arc(16, -12, 1.8, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#ff99b6'; ctx.beginPath(); ctx.ellipse(0, 0, 5, 3.6, 0, 0, Math.PI * 2); ctx.fill();
-        ctx.strokeStyle = '#ff6f99'; ctx.lineWidth = 7; ctx.beginPath(); ctx.arc(0, 12, 24, 0.25, Math.PI - 0.25); ctx.stroke();
-        ctx.fillStyle = '#ffd166'; ctx.strokeStyle = outline; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(0, 36, 5.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-        if (withEnvelope) drawMiniEnvelope(ctx, 0, 56);
-      } else if (id === 'cat_fluffy') {
-        ctx.strokeStyle = outline; ctx.lineWidth = 3; ctx.fillStyle = '#e8dfd8';
-        ctx.beginPath(); ctx.ellipse(0, 46, 40, 34, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = '#fffaf7'; ctx.beginPath(); ctx.ellipse(0, 26, 36, 16, 0, 0, Math.PI * 2); ctx.fill();
-        for (const s of [-1, 1]) { ctx.fillStyle = '#b5a8a0'; ctx.beginPath(); ctx.moveTo(s * 20, -40); ctx.lineTo(s * 44, -68); ctx.lineTo(s * 48, -22); ctx.closePath(); ctx.fill(); ctx.stroke(); }
-        ctx.fillStyle = '#f2ece7'; ctx.beginPath(); ctx.ellipse(0, -10, 50, 40, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-        ctx.strokeStyle = '#8e827b'; ctx.lineWidth = 2.6;
-        ctx.beginPath(); ctx.moveTo(-10, -40); ctx.lineTo(-6, -28); ctx.moveTo(0, -42); ctx.lineTo(0, -28); ctx.moveTo(10, -40); ctx.lineTo(6, -28); ctx.stroke();
-        ctx.fillStyle = '#4a3f3b'; ctx.beginPath(); ctx.arc(-18, -10, 5.2, 0, Math.PI * 2); ctx.arc(18, -10, 5.2, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#d98c8c'; ctx.beginPath(); ctx.ellipse(0, 0, 5, 3.6, 0, 0, Math.PI * 2); ctx.fill();
-        ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 6.5; ctx.beginPath(); ctx.arc(0, 12, 24, 0.25, Math.PI - 0.25); ctx.stroke();
-        if (withEnvelope) drawMiniEnvelope(ctx, 0, 54);
-      } else if (id === 'cat_tabby') {
-        ctx.strokeStyle = outline; ctx.lineWidth = 3; ctx.fillStyle = '#b8946e';
-        ctx.beginPath(); ctx.ellipse(0, 46, 38, 32, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = '#ebd4b7'; ctx.beginPath(); ctx.ellipse(0, 32, 22, 16, 0, 0, Math.PI * 2); ctx.fill();
-        for (const s of [-1, 1]) { ctx.fillStyle = '#a37e58'; ctx.beginPath(); ctx.moveTo(s * 20, -40); ctx.lineTo(s * 42, -68); ctx.lineTo(s * 46, -24); ctx.closePath(); ctx.fill(); ctx.stroke(); }
-        ctx.fillStyle = '#c29e78'; ctx.beginPath(); ctx.ellipse(0, -10, 48, 38, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-        ctx.strokeStyle = '#523b26'; ctx.lineWidth = 3;
-        ctx.beginPath(); ctx.moveTo(-12, -40); ctx.lineTo(-7, -26); ctx.moveTo(0, -42); ctx.lineTo(0, -25); ctx.moveTo(12, -40); ctx.lineTo(7, -26); ctx.moveTo(-40, -12); ctx.lineTo(-28, -10); ctx.moveTo(40, -12); ctx.lineTo(28, -10); ctx.stroke();
-        ctx.fillStyle = '#b5c97a'; ctx.beginPath(); ctx.arc(-18, -10, 6.2, 0, Math.PI * 2); ctx.arc(18, -10, 6.2, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#2d261e'; ctx.beginPath(); ctx.ellipse(-18, -10, 2.2, 4.6, 0, 0, Math.PI * 2); ctx.ellipse(18, -10, 2.2, 4.6, 0, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#d98a7c'; ctx.beginPath(); ctx.ellipse(0, 0, 5, 3.6, 0, 0, Math.PI * 2); ctx.fill();
-        if (withEnvelope) drawMiniEnvelope(ctx, 0, 54);
+        ctx.beginPath(); ctx.ellipse(0, -6, 48, 36, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#ff9838'; ctx.beginPath(); ctx.arc(0, -48, 12, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.strokeStyle = '#4a2f38'; ctx.beginPath(); ctx.moveTo(-22, -12); ctx.lineTo(-10, -12); ctx.moveTo(10, -12); ctx.lineTo(22, -12); ctx.stroke();
       } else {
-        const iconMap = {
-          mystery_gold: { bg: '#ffd97d', icon: '🎟️' },
-          mystery_star: { bg: '#d7b8ff', icon: '💌' },
-          mystery_pink: { bg: '#ffb3d1', icon: '✨' },
-          mystery_lavender: { bg: '#c9b8ff', icon: '🌙' },
-          mystery_sky: { bg: '#b3e0ff', icon: '🤍' },
-          mystery_wine: { bg: '#d94c66', icon: '🔥' }
-        };
-        const m = iconMap[id] || { bg: item?.bg || '#ffe0ea', icon: item?.icon || '🎁' };
-        ctx.fillStyle = m.bg; ctx.strokeStyle = outline; ctx.lineWidth = 3.5;
-        ctx.beginPath(); ctx.arc(0, -10, 46, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-        ctx.font = 'bold 42px system-ui'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        ctx.fillText(m.icon, 0, -8);
-        if (withEnvelope) drawMiniEnvelope(ctx, 0, 50, '#fffaf5');
+        ctx.fillStyle = item.bg || item.capsuleColor || '#ffe0ea';
+        ctx.strokeStyle = outline; ctx.lineWidth = 3.2;
+        ctx.beginPath(); ctx.arc(0, 0, 48, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.font = 'bold 46px system-ui'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        const fallback = { star: '⭐', cloud: '☁️' };
+        ctx.fillText(item.icon || fallback[id] || '🎀', 0, 2);
       }
       ctx.restore();
     }
 
     // ============================================================
-    // 10. UI, AUDIOS, DIARIO, CÓDIGOS, TRIVIA DIARIA, TIENDA Y ÁLBUM
+    // 8. RULETA Y RAREZAS (63% / 31% / 4% / 2%)
     // ============================================================
-    const albumBtn = document.getElementById('album-btn');
-    const coinDisplay = document.getElementById('coin-display');
-    const soundBtn = document.getElementById('sound-btn');
-    const dailyBtn = document.getElementById('daily-btn');
-    const triviaBtn = document.getElementById('trivia-btn');
-    const spinBtn = document.getElementById('spin-btn');
-    const luckBtn = document.getElementById('luck-btn');
-    const machineWrap = document.getElementById('machine-wrap');
-    const statusHint = document.getElementById('status-hint');
+    function rollOne(forceRarePlus = false) {
+      let poolRarity = 'common';
+      const r = Math.random() * 100;
+      if (forceRarePlus) {
+        if (r < 72) poolRarity = 'rare';
+        else if (r < 90) poolRarity = 'epic';
+        else poolRarity = 'special';
+      } else {
+        if (r < 63) poolRarity = 'common';
+        else if (r < 94) poolRarity = 'rare';
+        else if (r < 98) poolRarity = 'epic';
+        else poolRarity = 'special';
+      }
+      const pool = prizes.filter(p => p.rarity === poolRarity);
+      return pool[Math.floor(Math.random() * pool.length)];
+    }
 
-    const capOverlay = document.getElementById('capsule-overlay');
-    const bigCapsule = document.getElementById('big-capsule');
-    const capTop = document.getElementById('cap-top');
+    function addPrize(prize) {
+      const isRepeat = (state.owned[prize.id] || 0) > 0;
+      state.owned[prize.id] = (state.owned[prize.id] || 0) + 1;
+      let refund = 0;
+      if (isRepeat && !prize.coupon) {
+        refund = prize.rarity === 'common' ? 1 : (prize.rarity === 'rare' ? 2 : 5);
+        state.coins += refund;
+      }
+      save(); checkAchievements(); updateHUD();
+      return { isRepeat, refund };
+    }
 
+    // ============================================================
+    // 9. UI, HUD, COMPENSACIÓN Y LOGROS
+    // ============================================================
+    function updateHUD() {
+      document.getElementById('album-btn').textContent = `📖 ${Object.keys(state.owned).length} / ${prizes.length}`;
+      document.getElementById('coin-display').textContent = `⭐ ${state.coins}`;
+      document.getElementById('sound-btn').textContent = state.muted ? '🔇' : '🔊';
+      const compBtn = document.getElementById('comp-btn');
+      compBtn.style.display = state.reworkClaimed === REWORK_VERSION ? 'none' : 'inline-flex';
+      const dailyBtn = document.getElementById('daily-btn');
+      const claimed = state.lastDaily === todayKey();
+      dailyBtn.textContent = claimed ? `🎁 Racha ${state.dailyStreak}d ✓` : '🎁 Diario';
+      dailyBtn.style.opacity = claimed ? '0.65' : '1';
+      document.getElementById('spin1-btn').disabled = isSpinning || state.coins < 3;
+      document.getElementById('spin5-btn').disabled = isSpinning || state.coins < 20;
+      document.getElementById('spin-rare-btn').disabled = isSpinning || state.coins < 25;
+    }
+
+    document.getElementById('comp-btn').addEventListener('click', () => {
+      if (state.reworkClaimed === REWORK_VERSION) return;
+      state.reworkClaimed = REWORK_VERSION;
+      state.coins += REWORK_COMPENSATION;
+      save(); updateHUD(); sfxWin(); spawnConfetti(40);
+      document.getElementById('status-hint').textContent = `¡Compensación de +${REWORK_COMPENSATION} ⭐ reclamada! 🎀`;
+    });
+
+    document.getElementById('daily-btn').addEventListener('click', () => {
+      if (state.lastDaily === todayKey()) {
+        document.getElementById('status-hint').textContent = `Ya reclamaste hoy (racha: ${state.dailyStreak} días)`;
+        return;
+      }
+      state.dailyStreak = state.lastDaily === yesterdayKey() ? state.dailyStreak + 1 : 1;
+      state.lastDaily = todayKey();
+      const bonus = state.dailyStreak >= 5 ? 8 : (state.dailyStreak >= 3 ? 5 : 3);
+      state.coins += bonus;
+      save(); checkAchievements(); updateHUD(); sfxWin(); spawnConfetti(20);
+      document.getElementById('status-hint').textContent = `¡Bono diario día ${state.dailyStreak}: +${bonus} ⭐!`;
+    });
+
+    document.getElementById('sound-btn').addEventListener('click', () => { state.muted = !state.muted; save(); updateHUD(); });
+
+    function checkAchievements() {
+      let unlockedAny = false;
+      ACHIEVEMENTS.forEach(a => {
+        if (!state.claimedAchs.includes(a.id) && a.check(state)) {
+          state.claimedAchs.push(a.id);
+          unlockedAny = true;
+          if (a.id === 'first_spin') state.coins += 20;
+          if (a.id === 'collector5') state.coins += 25;
+          if (a.id === 'streak3') state.coins += 15;
+          if (a.id === 'gamer5') state.coins += 25;
+          if (a.id === 'trivia_streak5') state.coins += 30;
+          if (a.id === 'stylish' && !state.emblems.includes('Estilosa')) state.emblems.push('Estilosa');
+          if (a.id === 'all_done' && !state.emblems.includes('Coleccionista Dorada')) state.emblems.push('Coleccionista Dorada');
+        }
+      });
+      if (unlockedAny) { save(); updateHUD(); }
+    }
+
+    // ============================================================
+    // 10. MOSTRAR PREMIO, AUDIO Y COMPARTIR
+    // ============================================================
     const prizeOverlay = document.getElementById('prize-overlay');
     const prizeStage = document.getElementById('prize-stage');
     const plushCanvas = document.getElementById('plush-canvas');
-    const prizeTag = document.getElementById('prize-tag');
-    const repeatTag = document.getElementById('repeat-tag');
-    const prizeTitle = document.getElementById('prize-title');
-    const prizeMessage = document.getElementById('prize-message');
     const audioBtn = document.getElementById('audio-btn');
     const specialAudio = document.getElementById('special-audio');
+    let currentPrize = null;
 
-    let currentPrizeId = null;
-    let activeFilter = 'all';
+    const rarityLabels = {
+      common: 'Común',
+      rare: 'Raro / Reclamable',
+      epic: 'Épico 🔥',
+      special: 'Especial (Audio) 🎵',
+      exclusive: 'Exclusivo 👑'
+    };
 
-    function updateHUD() {
-      ensureTriviaDay();
-      albumBtn.textContent = `📖 ${collected.size} / ${prizes.length}`;
-      coinDisplay.textContent = `⭐ ${stats.coins}`;
-      soundBtn.textContent = stats.muted ? '🔇' : '🔊';
-      const claimed = stats.lastDaily === todayKey();
-      dailyBtn.textContent = claimed ? '🎁 Diario ✓' : '🎁 Diario +5';
-      dailyBtn.style.opacity = claimed ? '0.65' : '1';
-      const leftToday = Math.max(0, 3 - stats.triviaCountToday);
-      triviaBtn.textContent = `❓ Trivia (${leftToday}/3)`;
-      luckBtn.disabled = isSpinning || stats.coins < 3;
-      document.getElementById('buy-plush').disabled = stats.coins < 5;
-      document.getElementById('buy-mystery').disabled = stats.coins < 8;
-      document.getElementById('buy-special').disabled = stats.coins < 12;
-    }
-    updateHUD();
-
-    soundBtn.addEventListener('click', () => { stats.muted = !stats.muted; saveStats(); updateHUD(); });
-
-    dailyBtn.addEventListener('click', () => {
-      if (stats.lastDaily === todayKey()) {
-        statusHint.textContent = 'Ya reclamaste las +5 ⭐ de hoy 💕 vuelve mañana';
-        return;
-      }
-      stats.lastDaily = todayKey();
-      stats.coins += 5;
-      saveStats(); updateHUD(); sfxWin(); spawnConfetti(22);
-      statusHint.textContent = '¡Reclamaste +5 ⭐ diarias! 🎁';
-    });
-
-    function stopAudio() {
+    function stopVoice() {
       specialAudio.pause(); specialAudio.currentTime = 0;
-      audioBtn.textContent = '▶ Escuchar notita de voz 🎵';
+      audioBtn.textContent = '▶ Escuchar audio 🎵';
     }
     audioBtn.addEventListener('click', () => {
       if (specialAudio.paused) {
-        specialAudio.play().then(() => { audioBtn.textContent = '⏸ Pausar audio'; })
-          .catch(() => { audioBtn.textContent = 'Audio aún no subido 💕'; });
+        specialAudio.play().then(() => audioBtn.textContent = '⏸ Pausar audio').catch(() => audioBtn.textContent = 'Audio aún no subido 💕');
       } else {
-        specialAudio.pause(); audioBtn.textContent = '▶ Escuchar notita de voz 🎵';
+        specialAudio.pause(); audioBtn.textContent = '▶ Escuchar audio 🎵';
       }
     });
-    specialAudio.addEventListener('ended', () => { audioBtn.textContent = '▶ Escuchar notita de voz 🎵'; });
+    specialAudio.addEventListener('ended', () => audioBtn.textContent = '▶ Escuchar audio 🎵');
 
-    function showPrize(prize, isRepeat = false, startOpened = false, refundAmount = 1) {
-      stopAudio();
-      currentPrizeId = prize.id;
-      if (!startOpened) {
-        if (isRepeat) {
-          stats.coins += refundAmount;
-        } else {
-          collected.add(prize.id);
-          saveCollected();
-        }
-        saveStats(); updateHUD();
-      }
-      renderPlushOnCanvas(plushCanvas, prize.id, !startOpened);
-      prizeTag.textContent = prize.tag;
-      prizeTag.className = prize.special ? 'prize-tag special' : (prize.mystery ? 'prize-tag mystery' : 'prize-tag');
-      if (isRepeat) {
-        repeatTag.textContent = `¡Repetido! +${refundAmount} ⭐`;
-        repeatTag.style.display = 'inline-block';
-      } else {
-        repeatTag.style.display = 'none';
-      }
-      prizeTitle.textContent = prize.title;
-      prizeMessage.textContent = prize.message;
-
-      if (prize.audio) {
-        specialAudio.src = prize.audio;
-        audioBtn.style.display = 'inline-block';
-      } else {
-        specialAudio.removeAttribute('src');
-        audioBtn.style.display = 'none';
-      }
-
+    function showPrize(prize, isRepeat = false, refund = 0, startOpened = false) {
+      stopVoice();
+      currentPrize = prize;
+      renderPlush(plushCanvas, prize.id);
+      const tag = document.getElementById('prize-tag');
+      tag.textContent = rarityLabels[prize.rarity] || 'Premio';
+      tag.className = `prize-tag ${prize.rarity}`;
+      const rtag = document.getElementById('repeat-tag');
+      if (isRepeat && !prize.coupon) {
+        rtag.textContent = `Repetido +${refund} ⭐`; rtag.style.display = 'inline-block';
+      } else if (prize.coupon) {
+        rtag.textContent = `Tienes: x${state.owned[prize.id] || 0}`; rtag.style.display = 'inline-block';
+      } else { rtag.style.display = 'none'; }
+      document.getElementById('prize-title').textContent = prize.title;
+      document.getElementById('prize-message').textContent = prize.message;
+      if (prize.audio) { specialAudio.src = prize.audio; audioBtn.style.display = 'inline-block'; }
+      else { specialAudio.removeAttribute('src'); audioBtn.style.display = 'none'; }
       prizeStage.classList.toggle('opened', startOpened);
       prizeOverlay.classList.add('active');
     }
 
     plushCanvas.addEventListener('click', () => {
-      if (!prizeStage.classList.contains('opened')) {
-        prizeStage.classList.add('opened');
-        sfxPop();
-        if (currentPrizeId) renderPlushOnCanvas(plushCanvas, currentPrizeId, false);
+      if (!prizeStage.classList.contains('opened')) { prizeStage.classList.add('opened'); sfxOpen(); }
+    });
+    document.getElementById('close-btn').addEventListener('click', () => { stopVoice(); prizeOverlay.classList.remove('active'); });
+    document.getElementById('again-btn').addEventListener('click', () => { stopVoice(); prizeOverlay.classList.remove('active'); if (state.coins >= 3) doSpin(1, 3, false); });
+    document.getElementById('share-btn').addEventListener('click', async () => {
+      if (!currentPrize) return;
+      const text = currentPrize.coupon
+        ? `¡Quiero reclamar este cupón del Gachapón! 🎟️\n*${currentPrize.title}*\n${currentPrize.message}`
+        : `¡Me salió este premio en el Gachapón! 🎀\n*${currentPrize.title}* (${rarityLabels[currentPrize.rarity]})\n${currentPrize.message}`;
+      if (navigator.share) {
+        try { await navigator.share({ text }); return; } catch (_) {}
       }
+      try { await navigator.clipboard.writeText(text); } catch (_) {}
+      alert('Mensaje copiado para enviármelo por WhatsApp 💌');
     });
 
-    function openCapsuleAnimation(prize, isRepeat, refundAmount = 1) {
-      capTop.style.background = prize.capsuleColor;
-      bigCapsule.classList.remove('split', 'wobble');
-      capOverlay.classList.add('active');
-      setTimeout(() => { bigCapsule.classList.add('wobble'); sfxTick(); }, 60);
-      setTimeout(() => {
-        bigCapsule.classList.add('split');
-        if (prize.special) { sfxSpecial(); spawnConfetti(48); }
-        else { sfxPop(); spawnConfetti(24); }
-      }, 520);
-      setTimeout(() => {
-        capOverlay.classList.remove('active');
-        showPrize(prize, isRepeat, false, refundAmount);
-      }, 940);
-    }
-
-    function spin(isLucky = false) {
-      if (isSpinning) return;
-      if (isLucky) {
-        if (stats.coins < 3) {
-          statusHint.textContent = 'Necesitas 3 ⭐ para la Tirada con suerte';
-          return;
-        }
-        stats.coins -= 3;
-      }
-      stats.spins += 1;
-      saveStats();
-
+    function doSpin(count, cost, forceRarePlus) {
+      if (isSpinning || state.coins < cost) return;
+      state.coins -= cost; state.spins += count; save(); updateHUD();
       isSpinning = true;
-      spinBtn.disabled = true;
-      luckBtn.disabled = true;
-      machineWrap.classList.add('shaking');
-      const { prize, isRepeat } = rollPrize(isLucky);
-
+      document.getElementById('machine-wrap').classList.add('shaking');
+      const results = [];
+      for (let i = 0; i < count; i++) {
+        const p = rollOne(forceRarePlus);
+        const info = addPrize(p);
+        results.push({ p, ...info });
+      }
       let step = 0;
       const timer = setInterval(() => {
-        knobAngle += 0.28; step++;
+        knobAng += 0.28; step++;
         if (step % 4 === 0) sfxTick();
-        if (step >= 20) {
+        if (step >= 18) {
           clearInterval(timer);
-          machineWrap.classList.remove('shaking');
-          dropBall = { y: 218, vy: 2, color: prize.capsuleColor };
-          const dropTimer = setInterval(() => {
+          document.getElementById('machine-wrap').classList.remove('shaking');
+          const best = results[results.length - 1];
+          dropBall = { y: 204, vy: 2, color: best.p.capsuleColor };
+          const dTimer = setInterval(() => {
             dropBall.y += dropBall.vy; dropBall.vy += 1.1;
-            if (dropBall.y >= 270) {
-              dropBall.y = 270; clearInterval(dropTimer);
+            if (dropBall.y >= 252) {
+              clearInterval(dTimer); dropBall = null; isSpinning = false; updateHUD();
+              const capOv = document.getElementById('capsule-overlay');
+              const bigCap = document.getElementById('big-capsule');
+              document.getElementById('cap-top').style.background = best.p.capsuleColor;
+              bigCap.classList.remove('split', 'wobble'); capOv.classList.add('active');
+              setTimeout(() => { bigCap.classList.add('wobble'); sfxTick(); }, 60);
+              setTimeout(() => { bigCap.classList.add('split'); sfxOpen(); spawnConfetti(best.p.rarity === 'epic' || best.p.rarity === 'special' ? 45 : 22); }, 480);
               setTimeout(() => {
-                isSpinning = false; spinBtn.disabled = false; dropBall = null; updateHUD();
-                openCapsuleAnimation(prize, isRepeat, 1);
-              }, 220);
+                capOv.classList.remove('active');
+                if (count > 1) {
+                  document.getElementById('status-hint').textContent = 'Sacaste: ' + results.map(r => r.p.title).join(', ');
+                }
+                showPrize(best.p, best.isRepeat, best.refund, false);
+              }, 860);
             }
           }, 24);
         }
-      }, 38);
+      }, 36);
     }
 
-    spinBtn.addEventListener('click', () => spin(false));
-    luckBtn.addEventListener('click', () => spin(true));
-    document.getElementById('close-btn').addEventListener('click', () => { stopAudio(); prizeOverlay.classList.remove('active'); });
-    document.getElementById('again-btn').addEventListener('click', () => { stopAudio(); prizeOverlay.classList.remove('active'); setTimeout(() => spin(false), 240); });
-    prizeOverlay.addEventListener('click', (e) => { if (e.target === prizeOverlay) { stopAudio(); prizeOverlay.classList.remove('active'); } });
+    document.getElementById('spin1-btn').addEventListener('click', () => doSpin(1, 3, false));
+    document.getElementById('spin5-btn').addEventListener('click', () => doSpin(5, 20, false));
+    document.getElementById('spin-rare-btn').addEventListener('click', () => doSpin(1, 25, true));
 
-    // --- Modales ---
-    document.querySelectorAll('[data-close]').forEach(btn => {
-      btn.addEventListener('click', () => document.getElementById(btn.dataset.close).classList.remove('active'));
-    });
-    document.querySelectorAll('.modal-overlay').forEach(ov => {
-      ov.addEventListener('click', (e) => { if (e.target === ov) ov.classList.remove('active'); });
-    });
+    // ============================================================
+    // 11. MODALES GENERALES
+    // ============================================================
+    document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => document.getElementById(b.dataset.close).classList.remove('active')));
+    document.querySelectorAll('.modal-overlay').forEach(ov => ov.addEventListener('click', e => { if (e.target === ov) ov.classList.remove('active'); }));
 
-    // --- Álbum ---
-    function renderAlbum() {
-      const pct = Math.round((collected.size / prizes.length) * 100);
-      document.getElementById('progress-fill').style.width = `${pct}%`;
-      document.getElementById('progress-text').textContent = `${pct}% completado (${collected.size}/${prizes.length})`;
-      document.getElementById('spins-text').textContent = `Giros: ${stats.spins}`;
+    // ============================================================
+    // 12. ÁLBUM Y PERFIL ESTILO DISCORD
+    // ============================================================
+    let activeFilter = 'all';
+    function renderProfile() {
+      renderPlush(document.getElementById('avatar-canvas'), state.activeAvatar);
+      document.getElementById('profile-emblem').textContent = state.activeEmblem;
+      const decoEl = document.getElementById('avatar-deco');
+      decoEl.className = 'avatar-deco ' + (state.activeDeco !== 'none' ? state.activeDeco : '');
 
-      const grid = document.getElementById('album-grid');
-      grid.innerHTML = '';
-      const filtered = prizes.filter(p => {
-        if (activeFilter === 'plush') return !p.mystery && !p.special;
-        if (activeFilter === 'mystery') return p.mystery && !p.special;
-        if (activeFilter === 'special') return !!p.special;
-        return true;
+      const selAv = document.getElementById('select-avatar'); selAv.innerHTML = '';
+      const ownedIds = Object.keys(state.owned);
+      (ownedIds.length ? ownedIds : ['kitty']).forEach(id => {
+        const p = prizes.find(x => x.id === id); if (!p) return;
+        const opt = document.createElement('option'); opt.value = id; opt.textContent = p.title;
+        if (id === state.activeAvatar) opt.selected = true; selAv.appendChild(opt);
       });
+      const selEm = document.getElementById('select-emblem'); selEm.innerHTML = '';
+      state.emblems.forEach(e => {
+        const opt = document.createElement('option'); opt.value = e; opt.textContent = e;
+        if (e === state.activeEmblem) opt.selected = true; selEm.appendChild(opt);
+      });
+      const selDe = document.getElementById('select-deco'); selDe.innerHTML = '';
+      state.decos.forEach(did => {
+        const d = DECOS.find(x => x.id === did); if (!d) return;
+        const opt = document.createElement('option'); opt.value = did; opt.textContent = d.name;
+        if (did === state.activeDeco) opt.selected = true; selDe.appendChild(opt);
+      });
+    }
+    document.getElementById('select-avatar').addEventListener('change', e => { state.activeAvatar = e.target.value; save(); renderProfile(); });
+    document.getElementById('select-emblem').addEventListener('change', e => { state.activeEmblem = e.target.value; save(); renderProfile(); });
+    document.getElementById('select-deco').addEventListener('change', e => { state.activeDeco = e.target.value; save(); renderProfile(); });
 
-      for (const p of filtered) {
-        const unlocked = collected.has(p.id);
+    function renderAlbum() {
+      renderProfile();
+      const got = Object.keys(state.owned).length;
+      const pct = Math.round((got / prizes.length) * 100);
+      document.getElementById('progress-fill').style.width = `${pct}%`;
+      document.getElementById('progress-text').textContent = `${pct}% (${got}/${prizes.length})`;
+      document.getElementById('spins-text').textContent = `Giros: ${state.spins}`;
+      const grid = document.getElementById('album-grid'); grid.innerHTML = '';
+      const list = prizes.filter(p => activeFilter === 'all' ? true : p.rarity === activeFilter);
+      list.forEach(p => {
+        const qty = state.owned[p.id] || 0;
         const slot = document.createElement('div');
-        slot.className = 'album-slot' + (unlocked ? '' : ' locked') + (p.mystery || p.special ? ' mystery-slot' : '');
-        if (unlocked) {
-          const c = document.createElement('canvas'); renderPlushOnCanvas(c, p.id, false);
-          slot.appendChild(c);
-          const name = document.createElement('div'); name.className = 'slot-name'; name.textContent = p.title; slot.appendChild(name);
+        slot.className = 'album-slot' + (qty ? '' : ' locked');
+        if (qty) {
+          const c = document.createElement('canvas'); renderPlush(c, p.id); slot.appendChild(c);
+          if (qty > 1) { const q = document.createElement('div'); q.className = 'slot-qty'; q.textContent = `x${qty}`; slot.appendChild(q); }
+          const n = document.createElement('div'); n.className = 'slot-name'; n.textContent = p.title; slot.appendChild(n);
           slot.addEventListener('click', () => {
             document.getElementById('album-overlay').classList.remove('active');
-            showPrize(p, false, true);
+            showPrize(p, false, 0, true);
           });
         } else {
-          const q = document.createElement('div'); q.className = 'slot-locked-icon'; q.textContent = p.special ? '👑?' : '???'; slot.appendChild(q);
-          const name = document.createElement('div'); name.className = 'slot-name'; name.textContent = p.special ? 'Especial' : (p.mystery ? 'Misteriosa' : 'Bloqueado'); slot.appendChild(name);
+          const ic = document.createElement('div'); ic.className = 'slot-locked-icon'; ic.textContent = p.rarity === 'exclusive' ? '👑?' : '???'; slot.appendChild(ic);
+          const n = document.createElement('div'); n.className = 'slot-name'; n.textContent = rarityLabels[p.rarity]; slot.appendChild(n);
         }
         grid.appendChild(slot);
-      }
-    }
-
-    document.getElementById('album-btn').addEventListener('click', () => { renderAlbum(); document.getElementById('album-overlay').classList.add('active'); });
-    document.querySelectorAll('.filter-chip').forEach(ch => {
-      ch.addEventListener('click', () => {
-        document.querySelectorAll('.filter-chip').forEach(x => x.classList.remove('active'));
-        ch.classList.add('active'); activeFilter = ch.dataset.filter; renderAlbum();
       });
-    });
-
-    document.getElementById('reset-btn').addEventListener('click', () => {
-      if (confirm('¿Segura que quieres reiniciar tu colección?') && confirm('Esto borrará los premios desbloqueados de este dispositivo. ¿Continuar?')) {
-        collected.clear(); saveCollected(); stats.spins = 0; saveStats(); updateHUD(); renderAlbum();
-      }
-    });
-
-    // --- Tienda con ruleta ciega y reembolso parcial si sale repetido ---
-    function runBlindRoulette(fullPool, cost, refund) {
-      const shopMsg = document.getElementById('shop-msg');
-      if (stats.coins < cost) { shopMsg.textContent = 'No te alcanzan las ⭐ todavía 😅'; return; }
-      stats.coins -= cost; saveStats(); updateHUD();
-      document.getElementById('shop-overlay').classList.remove('active');
-
-      const unowned = fullPool.filter(p => !collected.has(p.id));
-      const owned = fullPool.filter(p => collected.has(p.id));
-
-      let isRepeat = false;
-      let chosen;
-      if (unowned.length === 0) {
-        chosen = fullPool[Math.floor(Math.random() * fullPool.length)];
-        isRepeat = true;
-      } else if (owned.length > 0 && Math.random() < 0.20) {
-        chosen = owned[Math.floor(Math.random() * owned.length)];
-        isRepeat = true;
-      } else {
-        chosen = unowned[Math.floor(Math.random() * unowned.length)];
-      }
-
-      const rOv = document.getElementById('roulette-overlay');
-      const rSlot = document.getElementById('roulette-slot');
-      rOv.classList.add('active');
-      const symbols = ['???', '🎁', '✨', '🎀', '🧸', '💌', '🔥'];
-
-      let count = 0;
-      const run = () => {
-        rSlot.textContent = symbols[count % symbols.length];
-        sfxTick();
-        count++;
-        if (count < 16) setTimeout(run, 65 + count * 12);
-        else {
-          rOv.classList.remove('active');
-          openCapsuleAnimation(chosen, isRepeat, refund);
-        }
-      };
-      run();
     }
+    document.getElementById('album-btn').addEventListener('click', () => { renderAlbum(); document.getElementById('album-overlay').classList.add('active'); });
+    document.querySelectorAll('#filter-row .filter-chip').forEach(ch => ch.addEventListener('click', () => {
+      document.querySelectorAll('#filter-row .filter-chip').forEach(x => x.classList.remove('active'));
+      ch.classList.add('active'); activeFilter = ch.dataset.filter; renderAlbum();
+    }));
 
-    document.getElementById('shop-btn').addEventListener('click', () => { document.getElementById('shop-msg').textContent = ''; updateHUD(); document.getElementById('shop-overlay').classList.add('active'); });
-    document.getElementById('buy-plush').addEventListener('click', () => runBlindRoulette(prizes.filter(p => !p.mystery && !p.special), 5, 3));
-    document.getElementById('buy-mystery').addEventListener('click', () => runBlindRoulette(prizes.filter(p => p.mystery && !p.special), 8, 4));
-    document.getElementById('buy-special').addEventListener('click', () => runBlindRoulette(prizes.filter(p => p.special), 12, 6));
+    // ============================================================
+    // 13. TIENDA
+    // ============================================================
+    let activeShopTab = 'gacha';
+    function renderShop() {
+      const box = document.getElementById('shop-content'); box.innerHTML = '';
+      const msg = document.getElementById('shop-msg'); msg.textContent = '';
 
-    // --- Códigos secretos + código maestro admin1234 ---
+      if (activeShopTab === 'gacha') {
+        const items = [
+          { title: '🎟️ Tirada Raro+ Asegurado', desc: '72% Raro · 18% Épico · 10% Especial', cost: 25, fn: () => { document.getElementById('shop-overlay').classList.remove('active'); doSpin(1, 25, true); } },
+          { title: '👑 Cofre Especial / Épico', desc: 'Asegura Épico o Especial con audio', cost: 50, fn: () => {
+            if (state.coins < 50) return; state.coins -= 50;
+            const pool = prizes.filter(p => p.rarity === 'epic' || p.rarity === 'special');
+            const p = pool[Math.floor(Math.random() * pool.length)];
+            const info = addPrize(p);
+            document.getElementById('shop-overlay').classList.remove('active');
+            showPrize(p, info.isRepeat, info.refund, false);
+          }}
+        ];
+        items.forEach(it => {
+          const d = document.createElement('div'); d.className = 'card-item';
+          d.innerHTML = `<div class="card-item-info"><h3>${it.title}</h3><p>${it.desc}</p></div>`;
+          const b = document.createElement('button'); b.className = 'buy-btn'; b.textContent = `${it.cost} ⭐`; b.disabled = state.coins < it.cost;
+          b.onclick = it.fn; d.appendChild(b); box.appendChild(d);
+        });
+      } else if (activeShopTab === 'skins') {
+        SKINS.forEach(sk => {
+          const has = state.skins.includes(sk.id);
+          const d = document.createElement('div'); d.className = 'card-item';
+          d.innerHTML = `<div class="card-item-info"><h3>🎨 ${sk.name}</h3><p>Skin del Gachapón y cápsula</p></div>`;
+          const b = document.createElement('button'); b.className = 'buy-btn' + (state.activeSkin === sk.id ? ' equipped' : '');
+          b.textContent = has ? (state.activeSkin === sk.id ? 'Activa ✓' : 'Usar') : `${sk.cost} ⭐`;
+          b.disabled = !has && state.coins < sk.cost;
+          b.onclick = () => {
+            if (!has) { state.coins -= sk.cost; state.skins.push(sk.id); sfxWin(); }
+            state.activeSkin = sk.id; save(); applySkin(); checkAchievements(); updateHUD(); renderShop();
+          };
+          d.appendChild(b); box.appendChild(d);
+        });
+        SOUNDS.forEach(so => {
+          const has = state.sounds.includes(so.id);
+          const d = document.createElement('div'); d.className = 'card-item';
+          d.innerHTML = `<div class="card-item-info"><h3>🔊 ${so.name}</h3><p>Sonido al abrir cápsula</p></div>`;
+          const b = document.createElement('button'); b.className = 'buy-btn' + (state.activeSound === so.id ? ' equipped' : '');
+          b.textContent = has ? (state.activeSound === so.id ? 'Activo ✓' : 'Usar') : `${so.cost} ⭐`;
+          b.disabled = !has && state.coins < so.cost;
+          b.onclick = () => {
+            if (!has) { state.coins -= so.cost; state.sounds.push(so.id); }
+            state.activeSound = so.id; sfxOpen(); save(); checkAchievements(); updateHUD(); renderShop();
+          };
+          d.appendChild(b); box.appendChild(d);
+        });
+      } else if (activeShopTab === 'profile') {
+        DECOS.forEach(dc => {
+          const has = state.decos.includes(dc.id);
+          const d = document.createElement('div'); d.className = 'card-item';
+          d.innerHTML = `<div class="card-item-info"><h3>✨ ${dc.name}</h3><p>Decoración de avatar</p></div>`;
+          const b = document.createElement('button'); b.className = 'buy-btn' + (state.activeDeco === dc.id ? ' equipped' : '');
+          b.textContent = has ? (state.activeDeco === dc.id ? 'Puesto ✓' : 'Usar') : `${dc.cost} ⭐`;
+          b.disabled = !has && state.coins < dc.cost;
+          b.onclick = () => {
+            if (!has) { state.coins -= dc.cost; state.decos.push(dc.id); sfxWin(); }
+            state.activeDeco = dc.id; save(); checkAchievements(); updateHUD(); renderShop();
+          };
+          d.appendChild(b); box.appendChild(d);
+        });
+        EMBLEMS.filter(e => e.cost > 0).forEach(em => {
+          const has = state.emblems.includes(em.id);
+          const d = document.createElement('div'); d.className = 'card-item';
+          d.innerHTML = `<div class="card-item-info"><h3>🏷️ ${em.id}</h3><p>Emblema de perfil</p></div>`;
+          const b = document.createElement('button'); b.className = 'buy-btn' + (state.activeEmblem === em.id ? ' equipped' : '');
+          b.textContent = has ? (state.activeEmblem === em.id ? 'Puesto ✓' : 'Usar') : `${em.cost} ⭐`;
+          b.disabled = !has && state.coins < em.cost;
+          b.onclick = () => {
+            if (!has) { state.coins -= em.cost; state.emblems.push(em.id); sfxWin(); }
+            state.activeEmblem = em.id; save(); updateHUD(); renderShop();
+          };
+          d.appendChild(b); box.appendChild(d);
+        });
+      } else if (activeShopTab === 'coupons') {
+        const unlockedCoupons = prizes.filter(p => p.coupon && state.owned[p.id]);
+        if (!unlockedCoupons.length) {
+          box.innerHTML = `<p style="font-size:12px; color:#8c6472; text-align:center; padding:14px;">Primero desbloquea cupones en el Gachapón para poder recomprarlos aquí 💕</p>`;
+        } else {
+          unlockedCoupons.forEach(c => {
+            const d = document.createElement('div'); d.className = 'card-item';
+            d.innerHTML = `<div class="card-item-info"><h3>${c.icon || '🎟️'} ${c.title}</h3><p>${rarityLabels[c.rarity]} · Tienes x${state.owned[c.id]}</p></div>`;
+            const b = document.createElement('button'); b.className = 'buy-btn'; b.textContent = `${c.shopPrice || 25} ⭐`;
+            b.disabled = state.coins < (c.shopPrice || 25);
+            b.onclick = () => { state.coins -= (c.shopPrice || 25); state.owned[c.id]++; save(); updateHUD(); sfxWin(); renderShop(); msg.textContent = `¡Compraste ${c.title}!`; };
+            d.appendChild(b); box.appendChild(d);
+          });
+        }
+      }
+    }
+    document.getElementById('shop-btn').addEventListener('click', () => { renderShop(); document.getElementById('shop-overlay').classList.add('active'); });
+    document.querySelectorAll('#shop-tabs .filter-chip').forEach(ch => ch.addEventListener('click', () => {
+      document.querySelectorAll('#shop-tabs .filter-chip').forEach(x => x.classList.remove('active'));
+      ch.classList.add('active'); activeShopTab = ch.dataset.tab; renderShop();
+    }));
+
+    // ============================================================
+    // 14. CÓDIGOS SECRETOS
+    // ============================================================
     document.getElementById('codes-btn').addEventListener('click', () => {
-      document.getElementById('code-msg').textContent = '';
-      document.getElementById('code-input').value = '';
+      document.getElementById('code-msg').textContent = ''; document.getElementById('code-input').value = '';
       document.getElementById('codes-overlay').classList.add('active');
     });
-
     document.getElementById('redeem-btn').addEventListener('click', () => {
       const raw = document.getElementById('code-input').value.trim().toLowerCase().replace(/\s+/g, ' ');
       const msg = document.getElementById('code-msg');
-
       if (raw === 'admin1234') {
-        prizes.forEach(p => collected.add(p.id));
-        saveCollected();
-        stats.coins = 9999;
-        saveStats(); updateHUD();
-        sfxSpecial(); spawnConfetti(42);
-        msg.style.color = '#246b38';
-        msg.textContent = 'Modo prueba activado: 39/39 y 9999 ⭐';
-        document.getElementById('code-input').value = '';
+        prizes.forEach(p => { state.owned[p.id] = Math.max(1, state.owned[p.id] || 0); });
+        state.coins = 9999; state.unlockedDiffs = ['easy', 'medium', 'hard', 'super'];
+        save(); checkAchievements(); updateHUD(); sfxOpen(); spawnConfetti(40);
+        msg.style.color = '#166534'; msg.textContent = 'Modo prueba activado: Todo desbloqueado y 9999 ⭐';
         return;
       }
-
       if (!raw || !(raw in SECRET_CODES)) { msg.style.color = '#b33b55'; msg.textContent = 'Ese código no es válido 😅'; return; }
-      if (stats.usedCodes.includes(raw)) { msg.style.color = '#9e6b1a'; msg.textContent = 'Ya usaste este código antes 💕'; return; }
-      const reward = SECRET_CODES[raw];
-      stats.usedCodes.push(raw); stats.coins += reward; saveStats(); updateHUD();
-      sfxWin(); spawnConfetti(26);
-      msg.style.color = '#246b38'; msg.textContent = `¡Genial! Ganaste +${reward} ⭐`;
+      if (state.usedCodes.includes(raw)) { msg.style.color = '#9e6b1a'; msg.textContent = 'Ya usaste este código 💕'; return; }
+      const r = SECRET_CODES[raw];
+      state.usedCodes.push(raw); state.coins += r; save(); updateHUD(); sfxWin(); spawnConfetti(25);
+      msg.style.color = '#166534'; msg.textContent = `¡Genial! Ganaste +${r} ⭐`;
       document.getElementById('code-input').value = '';
     });
 
-    // --- Trivia diaria (1 aleatoria a la vez, máximo 3 por día) ---
-    const triviaContainer = document.getElementById('trivia-container');
-    const triviaMsg = document.getElementById('trivia-msg');
-    const triviaNextBtn = document.getElementById('trivia-next-btn');
-    const triviaDailyStatus = document.getElementById('trivia-daily-status');
-
-    function showNextTrivia() {
-      ensureTriviaDay();
-      updateHUD();
-      triviaMsg.textContent = '';
-      triviaNextBtn.style.display = 'none';
-      const left = Math.max(0, 3 - stats.triviaCountToday);
-      triviaDailyStatus.textContent = `Te quedan ${left} pregunta${left === 1 ? '' : 's'} hoy`;
-
-      if (left <= 0) {
-        triviaContainer.innerHTML = `<div class="trivia-card"><p>Ya respondiste tus 3 preguntas de hoy 💕</p><div style="font-size:12.5px; color:#8c6472;">Vuelve mañana por más estrellas.</div></div>`;
-        return;
-      }
-
-      const unsolved = TRIVIAS.filter(t => !stats.solvedTrivias.includes(t.id));
-      const pool = unsolved.length > 0 ? unsolved : TRIVIAS;
-      const t = pool[Math.floor(Math.random() * pool.length)];
-      const alreadyRewarded = stats.solvedTrivias.includes(t.id);
-
-      const card = document.createElement('div');
-      card.className = 'trivia-card';
-
-      const badge = document.createElement('div');
-      badge.className = 'trivia-badge' + (t.personal ? ' personal' : '');
-      badge.textContent = t.personal ? `Personal · +${t.reward} ⭐` : `General · +${t.reward} ⭐`;
-      card.appendChild(badge);
-
-      const qEl = document.createElement('p');
-      qEl.textContent = t.q;
-      card.appendChild(qEl);
-
-      const optsDiv = document.createElement('div');
-      optsDiv.className = 'trivia-opts';
-
-      let answered = false;
-      t.opts.forEach((optText, idx) => {
-        const b = document.createElement('button');
-        b.className = 'opt-btn';
-        b.textContent = optText;
-        b.addEventListener('click', () => {
-          if (answered) return;
-          answered = true;
-          stats.triviaCountToday += 1;
-
-          if (idx === t.ans) {
-            b.classList.add('correct');
-            if (!alreadyRewarded) {
-              stats.solvedTrivias.push(t.id);
-              stats.coins += t.reward;
-              triviaMsg.style.color = '#246b38';
-              triviaMsg.textContent = `¡Muy bien! Ganaste +${t.reward} ⭐`;
-            } else {
-              triviaMsg.style.color = '#246b38';
-              triviaMsg.textContent = '¡Correcta! (Esta ya la habías respondido antes 💕)';
-            }
-            sfxWin(); spawnConfetti(24);
-          } else {
-            b.classList.add('wrong');
-            optsDiv.children[t.ans].classList.add('correct');
-            triviaMsg.style.color = '#a64666';
-            triviaMsg.textContent = 'Tranqui, no pasa nada 💕 en la próxima seguro la sacas';
-            sfxWrong();
-          }
-
-          saveStats(); updateHUD();
-          const newLeft = Math.max(0, 3 - stats.triviaCountToday);
-          triviaDailyStatus.textContent = `Te quedan ${newLeft} pregunta${newLeft === 1 ? '' : 's'} hoy`;
-          if (newLeft > 0) triviaNextBtn.style.display = 'inline-block';
-        });
-        optsDiv.appendChild(b);
+    // ============================================================
+    // 15. LOGROS
+    // ============================================================
+    document.getElementById('ach-btn').addEventListener('click', () => {
+      const list = document.getElementById('ach-list'); list.innerHTML = '';
+      ACHIEVEMENTS.forEach(a => {
+        const done = state.claimedAchs.includes(a.id);
+        const d = document.createElement('div'); d.className = 'ach-item' + (done ? ' done' : '');
+        d.innerHTML = `<div class="card-item-info"><h3>${done ? '✅' : '🔒'} ${a.title}</h3><p>${a.desc}</p></div><span class="prize-tag">${a.rewardText}</span>`;
+        list.appendChild(d);
       });
+      document.getElementById('ach-overlay').classList.add('active');
+    });
 
-      card.appendChild(optsDiv);
-      triviaContainer.innerHTML = '';
-      triviaContainer.appendChild(card);
+    // ============================================================
+    // 16. MINIJUEGOS (Sin cooldown + Desbloqueo de dificultades)
+    // ============================================================
+    let activeGameTab = 'trivia';
+    let wsMode = 'drag'; // 'drag' | 'tap'
+
+    function renderGameDiffBar(container, onPick, specialLabel, onSpecial) {
+      const bar = document.createElement('div');
+      bar.style.cssText = 'display:flex; gap:5px; flex-wrap:wrap; justify-content:center; margin-bottom:6px;';
+      const diffs = [
+        { id: 'easy', name: 'Fácil', cost: 0 },
+        { id: 'medium', name: 'Mediano', cost: 25 },
+        { id: 'hard', name: 'Difícil', cost: 45 },
+        { id: 'super', name: 'Superdifícil', cost: 80 }
+      ];
+      diffs.forEach(df => {
+        const unlocked = state.unlockedDiffs.includes(df.id);
+        const b = document.createElement('button');
+        b.className = 'filter-chip' + (unlocked ? '' : '');
+        b.textContent = unlocked ? df.name : `🔒 ${df.name} (${df.cost}⭐)`;
+        b.onclick = () => {
+          if (unlocked) onPick(df.id);
+          else if (state.coins >= df.cost) {
+            state.coins -= df.cost; state.unlockedDiffs.push(df.id); save(); updateHUD(); sfxWin(); onPick(df.id);
+          } else {
+            document.getElementById('game-msg').textContent = `Necesitas ${df.cost} ⭐ para desbloquear ${df.name}`;
+          }
+        };
+        bar.appendChild(b);
+      });
+      const sb = document.createElement('button');
+      sb.className = 'buy-btn'; sb.style.padding = '4px 10px'; sb.style.fontSize = '10.5px';
+      sb.textContent = specialLabel; sb.onclick = onSpecial;
+      bar.appendChild(sb);
+      container.appendChild(bar);
     }
 
-    triviaNextBtn.addEventListener('click', showNextTrivia);
-    triviaBtn.addEventListener('click', () => {
-      showNextTrivia();
-      document.getElementById('trivia-overlay').classList.add('active');
-    });
+    function renderTrivia() {
+      const gc = document.getElementById('game-content'); gc.innerHTML = '';
+      const msg = document.getElementById('game-msg'); msg.textContent = '';
+      const t = TRIVIAS[Math.floor(Math.random() * TRIVIAS.length)];
+      const card = document.createElement('div'); card.className = 'trivia-card';
+      card.innerHTML = `<div class="trivia-badge ${t.personal ? 'personal' : ''}">${t.personal ? 'Personal' : 'General'} · +5 ⭐ · Racha: ${state.triviaStreak}</div><p>${t.q}</p>`;
+      const opts = document.createElement('div'); opts.className = 'trivia-opts';
+      let answered = false;
+      t.opts.forEach((txt, idx) => {
+        const b = document.createElement('button'); b.className = 'opt-btn'; b.textContent = txt;
+        b.onclick = () => {
+          if (answered) return; answered = true;
+          if (idx === t.ans) {
+            b.classList.add('correct'); state.coins += 5; state.triviaStreak++; state.gamesWon++;
+            if (t.personal) state.personalStreak++;
+            let bonus = '';
+            if (state.triviaStreak % 3 === 0) { state.coins += 10; bonus = ' (+10 ⭐ racha!)'; }
+            save(); checkAchievements(); updateHUD(); sfxWin(); spawnConfetti(18);
+            msg.style.color = '#166534'; msg.textContent = `¡Correcto! +5 ⭐${bonus}`;
+          } else {
+            b.classList.add('wrong'); opts.children[t.ans].classList.add('correct');
+            state.triviaStreak = 0; if (t.personal) state.personalStreak = 0;
+            save(); sfxWrong(); msg.style.color = '#b33b55'; msg.textContent = 'Casi 💕 intenta la siguiente';
+          }
+          setTimeout(renderTrivia, 1100);
+        };
+        opts.appendChild(b);
+      });
+      card.appendChild(opts); gc.appendChild(card);
+    }
+
+    function renderWordSearch(diff = null, isSpecial = false) {
+      const gc = document.getElementById('game-content'); gc.innerHTML = '';
+      const msg = document.getElementById('game-msg'); msg.textContent = '';
+      if (!diff && !isSpecial) {
+        const unlocked = state.unlockedDiffs;
+        diff = unlocked[Math.floor(Math.random() * unlocked.length)];
+      }
+      renderGameDiffBar(gc, d => renderWordSearch(d, false), '👑 Reto Especial', () => renderWordSearch('hard', true));
+
+      const modeBtn = document.createElement('button');
+      modeBtn.className = 'filter-chip'; modeBtn.style.margin = '0 auto 6px'; modeBtn.style.display = 'block';
+      modeBtn.textContent = wsMode === 'drag' ? 'Modo: Arrastrar (tocar para cambiar)' : 'Modo: Tocar letra por letra (tocar para cambiar)';
+      modeBtn.onclick = () => { wsMode = wsMode === 'drag' ? 'tap' : 'drag'; modeBtn.textContent = wsMode === 'drag' ? 'Modo: Arrastrar (tocar para cambiar)' : 'Modo: Tocar letra por letra (tocar para cambiar)'; };
+      gc.appendChild(modeBtn);
+
+      const bank = ['MIA', 'KIRA', 'ASH', 'FRIO', 'CASA', 'ROBLOX', 'PULPITO', 'PELUCHE', 'NOCHE', 'PASES', 'LLUVIA', 'SUEÑA'];
+      const cfg = isSpecial ? { size: 10, count: 7, reward: 20 } :
+        { easy: { size: 8, count: 4, reward: 10 }, medium: { size: 9, count: 5, reward: 15 }, hard: { size: 10, count: 6, reward: 25 }, super: { size: 11, count: 8, reward: 35 } }[diff];
+      const words = [...bank].sort(() => Math.random() - 0.5).slice(0, cfg.count);
+      const grid = Array.from({ length: cfg.size }, () => Array(cfg.size).fill(''));
+      const dirs = [[0, 1], [1, 0], [1, 1]];
+      words.forEach(w => {
+        for (let tries = 0; tries < 60; tries++) {
+          const [dr, dc] = dirs[Math.floor(Math.random() * dirs.length)];
+          const r = Math.floor(Math.random() * cfg.size), c = Math.floor(Math.random() * cfg.size);
+          const er = r + dr * (w.length - 1), ec = c + dc * (w.length - 1);
+          if (er >= cfg.size || ec >= cfg.size) continue;
+          let ok = true;
+          for (let i = 0; i < w.length; i++) { const ch = grid[r + dr * i][c + dc * i]; if (ch && ch !== w[i]) { ok = false; break; } }
+          if (ok) { for (let i = 0; i < w.length; i++) grid[r + dr * i][c + dc * i] = w[i]; break; }
+        }
+      });
+      const abc = 'ABCDEFGHIJKLMNÑOPQRSTUVWXYZ';
+      for (let r = 0; r < cfg.size; r++) for (let c = 0; c < cfg.size; c++) if (!grid[r][c]) grid[r][c] = abc[Math.floor(Math.random() * abc.length)];
+
+      const wordsDiv = document.createElement('div'); wordsDiv.className = 'ws-words';
+      const foundWords = new Set();
+      words.forEach(w => { const s = document.createElement('span'); s.className = 'ws-word-chip'; s.id = `ws-w-${w}`; s.textContent = w; wordsDiv.appendChild(s); });
+      gc.appendChild(wordsDiv);
+
+      const gEl = document.createElement('div'); gEl.className = 'ws-grid';
+      gEl.style.gridTemplateColumns = `repeat(${cfg.size}, 28px)`;
+      let selected = [], dragging = false;
+
+      function clearSel() { selected.forEach(el => el.classList.remove('selected')); selected = []; }
+      function checkSel() {
+        const txt = selected.map(el => el.textContent).join('');
+        const rev = txt.split('').reverse().join('');
+        const match = words.find(w => !foundWords.has(w) && (w === txt || w === rev));
+        if (match) {
+          foundWords.add(match);
+          selected.forEach(el => el.classList.add('found'));
+          document.getElementById(`ws-w-${match}`)?.classList.add('found');
+          sfxWin();
+          clearSel();
+          if (foundWords.size === words.length) {
+            state.gamesWon++;
+            if (isSpecial && !state.owned['ex_mia_corona']) {
+              const p = prizes.find(x => x.id === 'ex_mia_corona');
+              addPrize(p); spawnConfetti(45);
+              msg.textContent = '¡Desbloqueaste el Peluche Exclusivo Mía Corona! 👑';
+              setTimeout(() => showPrize(p, false, 0, false), 600);
+            } else {
+              state.coins += cfg.reward; save(); checkAchievements(); updateHUD(); spawnConfetti(30);
+              msg.textContent = `¡Completada! +${cfg.reward} ⭐`;
+            }
+          }
+        }
+      }
+
+      for (let r = 0; r < cfg.size; r++) {
+        for (let c = 0; c < cfg.size; c++) {
+          const cell = document.createElement('div'); cell.className = 'ws-cell'; cell.textContent = grid[r][c];
+          cell.dataset.r = r; cell.dataset.c = c;
+          cell.addEventListener('pointerdown', e => {
+            if (wsMode === 'drag') { dragging = true; clearSel(); cell.classList.add('selected'); selected.push(cell); }
+            else {
+              if (!selected.includes(cell)) { cell.classList.add('selected'); selected.push(cell); }
+              else { cell.classList.remove('selected'); selected = selected.filter(x => x !== cell); }
+              checkSel();
+              if (selected.length > 9) clearSel();
+            }
+          });
+          cell.addEventListener('pointerenter', () => {
+            if (wsMode === 'drag' && dragging && !selected.includes(cell)) { cell.classList.add('selected'); selected.push(cell); }
+          });
+          gEl.appendChild(cell);
+        }
+      }
+      gEl.addEventListener('pointerup', () => { if (wsMode === 'drag' && dragging) { dragging = false; checkSel(); clearSel(); } });
+      gc.appendChild(gEl);
+    }
+
+    function renderPuzzle(diff = null, isSpecial = false) {
+      const gc = document.getElementById('game-content'); gc.innerHTML = '';
+      const msg = document.getElementById('game-msg'); msg.textContent = '';
+      if (!diff && !isSpecial) {
+        diff = state.unlockedDiffs[Math.floor(Math.random() * state.unlockedDiffs.length)];
+      }
+      renderGameDiffBar(gc, d => renderPuzzle(d, false), '🏰 Reto Especial', () => renderPuzzle('medium', true));
+
+      const size = isSpecial ? 3 : ({ easy: 3, medium: 3, hard: 4, super: 4 }[diff]);
+      const reward = isSpecial ? 25 : ({ easy: 10, medium: 15, hard: 25, super: 35 }[diff]);
+      const emojis = isSpecial ? ['🏰', '🧱', '🪟', '🚪', '🌸', '✨', '🌙', '💖', '👑'] : null;
+      const total = size * size;
+      let order = Array.from({ length: total }, (_, i) => i);
+      for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
+      if (order.every((v, i) => v === i)) [order[0], order[1]] = [order[1], order[0]];
+
+      const info = document.createElement('p');
+      info.style.cssText = 'font-size:11.5px; text-align:center; color:#8c6472;';
+      info.textContent = isSpecial ? 'Ordena las 9 piezas del castillo para ganar Casa Perfecta 🏰' : 'Toca dos piezas para intercambiarlas y ordenarlas del 1 al ' + total;
+      gc.appendChild(info);
+
+      const gridEl = document.createElement('div'); gridEl.className = 'pz-grid';
+      gridEl.style.gridTemplateColumns = `repeat(${size}, 1fr)`;
+      let picked = null;
+
+      function draw() {
+        gridEl.innerHTML = '';
+        order.forEach((val, idx) => {
+          const t = document.createElement('div');
+          t.className = 'pz-tile' + (picked === idx ? ' selected' : '') + (val === idx ? ' correct' : '');
+          t.textContent = isSpecial ? emojis[val] : (val + 1);
+          t.onclick = () => {
+            if (picked === null) { picked = idx; draw(); }
+            else if (picked === idx) { picked = null; draw(); }
+            else {
+              [order[picked], order[idx]] = [order[idx], order[picked]];
+              picked = null; sfxTick(); draw();
+              if (order.every((v, i) => v === i)) {
+                state.gamesWon++;
+                if (isSpecial && !state.owned['ex_casa']) {
+                  const p = prizes.find(x => x.id === 'ex_casa');
+                  addPrize(p); spawnConfetti(45);
+                  msg.textContent = '¡Desbloqueaste Casa Perfecta! 🏰';
+                  setTimeout(() => showPrize(p, false, 0, false), 600);
+                } else {
+                  state.coins += reward; save(); checkAchievements(); updateHUD(); sfxWin(); spawnConfetti(30);
+                  msg.textContent = `¡Rompecabezas armado! +${reward} ⭐`;
+                }
+              }
+            }
+          };
+          gridEl.appendChild(t);
+        });
+      }
+      draw();
+      gc.appendChild(gridEl);
+    }
+
+    function renderGames() {
+      if (activeGameTab === 'trivia') renderTrivia();
+      else if (activeGameTab === 'wordsearch') renderWordSearch();
+      else renderPuzzle();
+    }
+    document.getElementById('games-btn').addEventListener('click', () => { renderGames(); document.getElementById('games-overlay').classList.add('active'); });
+    document.querySelectorAll('#game-tabs .filter-chip').forEach(ch => ch.addEventListener('click', () => {
+      document.querySelectorAll('#game-tabs .filter-chip').forEach(x => x.classList.remove('active'));
+      ch.classList.add('active'); activeGameTab = ch.dataset.gtab; renderGames();
+    }));
+
+    updateHUD();
   </script>
 </body>
 </html>
