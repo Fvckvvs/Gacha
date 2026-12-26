@@ -1,0 +1,1328 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Mi Lienzo 🎨</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎨</text></svg>">
+  <style>
+    :root {
+      --bg: #fff5f8;
+      --panel: #ffffff;
+      --border: #f7cadb;
+      --accent: #ff5c97;
+      --accent-dark: #e13d7a;
+      --accent-soft: #ffe3ee;
+      --text: #4b2d3a;
+      --muted: #936b7c;
+      --shadow: 0 10px 28px rgba(255, 92, 151, 0.14);
+      --radius: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background:
+        radial-gradient(circle at 12% 10%, #ffe6f0 0%, transparent 32%),
+        radial-gradient(circle at 90% 12%, #e9f2ff 0%, transparent 30%),
+        radial-gradient(circle at 80% 90%, #fff0dc 0%, transparent 32%),
+        var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .app {
+      max-width: 100%;
+      margin: 0 auto;
+      padding: 12px 14px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-height: 100vh;
+    }
+
+    /* Barra superior */
+    .topbar {
+      background: var(--panel);
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px 14px;
+      box-shadow: var(--shadow);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 1.08rem;
+      color: var(--accent-dark);
+    }
+
+    .brand .badge {
+      background: var(--accent-soft);
+      color: var(--accent-dark);
+      font-size: 0.72rem;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      border: 2px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      border-radius: 12px;
+      padding: 7px 12px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+      transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn:hover {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      transform: translateY(-1px);
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn.primary {
+      background: linear-gradient(135deg, #ff6aa1, #ff4084);
+      border-color: #ff4084;
+      color: #fff;
+    }
+
+    .btn.primary:hover {
+      background: linear-gradient(135deg, #ff5694, #e92e74);
+    }
+
+    .btn.danger {
+      color: #c92a4c;
+      border-color: #f4b7c4;
+    }
+
+    .btn.active {
+      background: var(--accent);
+      border-color: var(--accent-dark);
+      color: #fff;
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    /* Layout principal */
+    .workspace {
+      display: grid;
+      grid-template-columns: 245px 1fr;
+      gap: 12px;
+      align-items: start;
+      flex: 1;
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .section-title {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      font-weight: 800;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* Pinceles */
+    .tools-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 7px;
+    }
+
+    .tool-btn {
+      border: 2px solid var(--border);
+      background: #fff9fb;
+      color: var(--text);
+      border-radius: 12px;
+      padding: 8px 6px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      transition: all 0.12s ease;
+    }
+
+    .tool-btn:hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .tool-btn.active {
+      background: var(--accent);
+      border-color: var(--accent-dark);
+      color: #fff;
+      box-shadow: 0 4px 10px rgba(255, 92, 151, 0.28);
+    }
+
+    .tool-btn svg {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+    }
+
+    /* Selector de emojis del pincel mágico */
+    .magic-box {
+      background: #fff7fa;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 8px;
+      margin-top: 8px;
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .magic-box.show {
+      display: flex;
+    }
+
+    .magic-label {
+      font-size: 0.72rem;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .emoji-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 5px;
+    }
+
+    .emoji-chip {
+      border: 1.5px solid var(--border);
+      background: #fff;
+      border-radius: 8px;
+      padding: 4px 0;
+      font-size: 1rem;
+      cursor: pointer;
+      text-align: center;
+      transition: transform 0.1s ease, background 0.1s ease;
+    }
+
+    .emoji-chip.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      transform: scale(1.06);
+    }
+
+    /* Sliders */
+    .slider-row {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-bottom: 8px;
+    }
+
+    .slider-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    /* Toggle Espejo */
+    .toggle-row {
+      display: flex;
+      gap: 6px;
+    }
+
+    .toggle-row .tool-btn {
+      flex: 1;
+      font-size: 0.78rem;
+      padding: 7px 6px;
+    }
+
+    /* Colores */
+    .palette {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 6px;
+    }
+
+    .swatch {
+      width: 100%;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      border: 2px solid #f0dbe3;
+      cursor: pointer;
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+
+    .swatch:hover {
+      transform: scale(1.12);
+    }
+
+    .swatch.active {
+      border-color: var(--accent-dark);
+      box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--accent);
+      transform: scale(1.08);
+    }
+
+    .color-custom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 8px;
+      background: #fff9fb;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 6px 10px;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    input[type="color"] {
+      border: none;
+      width: 34px;
+      height: 28px;
+      padding: 0;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    /* Fondos de papel */
+    .bg-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    .bg-chip {
+      height: 30px;
+      border-radius: 10px;
+      border: 2px solid var(--border);
+      cursor: pointer;
+      font-size: 0.7rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .bg-chip.active {
+      border-color: var(--accent-dark);
+      box-shadow: 0 0 0 2px var(--accent-soft);
+    }
+
+    /* Área del Lienzo */
+    .canvas-card {
+      background: var(--panel);
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: all 0.2s ease;
+    }
+
+    .canvas-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .canvas-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .zoom-controls {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: #fff9fb;
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 2px 6px;
+    }
+
+    .zoom-btn {
+      border: none;
+      background: transparent;
+      color: var(--text);
+      font-weight: 800;
+      font-size: 0.95rem;
+      padding: 4px 8px;
+      cursor: pointer;
+      border-radius: 8px;
+    }
+
+    .zoom-btn:hover {
+      background: var(--accent-soft);
+    }
+
+    .zoom-val {
+      font-size: 0.78rem;
+      font-weight: 800;
+      min-width: 40px;
+      text-align: center;
+      color: var(--accent-dark);
+    }
+
+    .canvas-viewport {
+      position: relative;
+      width: 100%;
+      height: 74vh;
+      min-height: 460px;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 2px dashed var(--border);
+      background: #f3e9ee;
+      touch-action: none;
+    }
+
+    .canvas-stage {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform-origin: center center;
+      will-change: transform;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: crosshair;
+      touch-action: none;
+      background: #ffffff;
+    }
+
+    .mirror-guide {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      display: none;
+    }
+
+    .mirror-guide.active {
+      display: block;
+    }
+
+    .mirror-guide::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      border-left: 2px dashed rgba(255, 92, 151, 0.45);
+      transform: translateX(-50%);
+    }
+
+    .status-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-weight: 600;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    /* MODO PANTALLA COMPLETA */
+    body.is-fullscreen {
+      overflow: hidden;
+    }
+
+    body.is-fullscreen .topbar,
+    body.is-fullscreen .panel {
+      display: none !important;
+    }
+
+    body.is-fullscreen .app {
+      padding: 0;
+      gap: 0;
+    }
+
+    body.is-fullscreen .workspace {
+      display: block;
+    }
+
+    body.is-fullscreen .canvas-card {
+      position: fixed;
+      inset: 0;
+      z-index: 500;
+      border-radius: 0;
+      border: none;
+      padding: 8px 10px;
+      height: 100vh;
+      width: 100vw;
+      gap: 8px;
+    }
+
+    body.is-fullscreen .canvas-viewport {
+      flex: 1;
+      height: auto;
+      min-height: 0;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: #4b2d3a;
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.22);
+      opacity: 0;
+      transition: transform 0.25s ease, opacity 0.25s ease;
+      z-index: 999;
+      pointer-events: none;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+
+    @media (max-width: 860px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+
+      .canvas-card {
+        order: -1;
+      }
+
+      .canvas-viewport {
+        height: 58vh;
+        min-height: 320px;
+      }
+
+      .palette {
+        grid-template-columns: repeat(9, 1fr);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- Barra superior -->
+    <header class="topbar">
+      <div class="brand">
+        <span>🎨 Mi Lienzo</span>
+        <span class="badge">de Fer</span>
+      </div>
+      <nav class="nav-actions">
+        <a class="btn" href="gachapon.html">← Volver al Gachapón</a>
+      </nav>
+    </header>
+
+    <main class="workspace">
+      <!-- Panel de herramientas -->
+      <aside class="panel">
+        <div>
+          <div class="section-title">Pinceles y Herramientas</div>
+          <div class="tools-grid">
+            <button class="tool-btn active" data-tool="pen">✏️ Lápiz</button>
+            <button class="tool-btn" data-tool="soft">🖌️ Suave</button>
+            <button class="tool-btn" data-tool="spray">✨ Spray</button>
+            <button class="tool-btn" data-tool="magic">💖 Mágico</button>
+            <button class="tool-btn" data-tool="fill">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M19 11l-8-8-8.6 8.6a2 2 0 0 0 0 2.8l5.2 5.2c.8.8 2 .8 2.8 0L19 11Z"/>
+                <path d="m5 2 5 5"/>
+                <path d="M2 13h15"/>
+                <path d="M22 20a2 2 0 1 1-4 0c0-1.6 1.7-2.4 2-4 .3 1.6 2 2.4 2 4Z"/>
+              </svg>
+              Relleno
+            </button>
+            <button class="tool-btn" data-tool="eraser">🧽 Borrador</button>
+            <button class="tool-btn" data-tool="pan" style="grid-column: span 2;">✋ Mover Lienzo (con zoom)</button>
+          </div>
+
+          <!-- Selector de emojis para Pincel Mágico -->
+          <div class="magic-box" id="magicBox">
+            <div class="magic-label">Emojis del pincel mágico (elige 1 o varios):</div>
+            <div class="emoji-grid" id="emojiGrid"></div>
+          </div>
+        </div>
+
+        <div>
+          <div class="section-title">Control de Trazo</div>
+          <div class="slider-row">
+            <div class="slider-label">
+              <span>Grosor</span>
+              <span id="sizeVal">8 px</span>
+            </div>
+            <input type="range" id="sizeRange" min="1" max="50" value="8" />
+          </div>
+          <div class="slider-row">
+            <div class="slider-label">
+              <span>Opacidad</span>
+              <span id="opacityVal">100%</span>
+            </div>
+            <input type="range" id="opacityRange" min="10" max="100" value="100" />
+          </div>
+          <div class="section-title" style="margin-top:10px;">Modo Espejo</div>
+          <div class="toggle-row">
+            <button class="tool-btn" id="mirrorBtn">↔️ Simetría: OFF</button>
+          </div>
+        </div>
+
+        <div>
+          <div class="section-title">Paleta de Colores</div>
+          <div class="palette" id="palette"></div>
+          <div class="color-custom">
+            <span>Color libre</span>
+            <input type="color" id="colorPicker" value="#ff5c97" />
+          </div>
+        </div>
+
+        <div>
+          <div class="section-title">Fondo del Papel</div>
+          <div class="bg-grid" id="bgGrid">
+            <button class="bg-chip active" data-bg="#ffffff" style="background:#ffffff;color:#4b2d3a;">Blanco</button>
+            <button class="bg-chip" data-bg="#fff8ee" style="background:#fff8ee;color:#4b2d3a;">Crema</button>
+            <button class="bg-chip" data-bg="#ffeef5" style="background:#ffeef5;color:#4b2d3a;">Rosa</button>
+            <button class="bg-chip" data-bg="#231b26" style="background:#231b26;color:#ffe6f2;">Noche</button>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Área principal del lienzo -->
+      <section class="canvas-card">
+        <div class="canvas-toolbar">
+          <div class="canvas-actions">
+            <button class="btn" id="undoBtn" disabled>↩ Deshacer</button>
+            <button class="btn" id="redoBtn" disabled>↪ Rehacer</button>
+            <button class="btn danger" id="clearBtn">🗑️ Limpiar</button>
+            <div class="zoom-controls" title="Zoom para hacer detalles">
+              <button class="zoom-btn" id="zoomOutBtn">−</button>
+              <span class="zoom-val" id="zoomVal">100%</span>
+              <button class="zoom-btn" id="zoomInBtn">+</button>
+              <button class="zoom-btn" id="zoomResetBtn" title="Restablecer vista">⟲</button>
+            </div>
+            <button class="btn" id="fullscreenBtn" title="Ampliar lienzo a pantalla completa">⛶ Pantalla completa</button>
+          </div>
+          <div class="canvas-actions">
+            <button class="btn" id="downloadBtn">💾 Descargar PNG</button>
+            <button class="btn primary" id="shareBtn">💌 Enviar / Compartir</button>
+          </div>
+        </div>
+
+        <div class="canvas-viewport" id="canvasViewport">
+          <div class="canvas-stage" id="canvasStage">
+            <canvas id="canvas"></canvas>
+            <div class="mirror-guide" id="mirrorGuide"></div>
+          </div>
+        </div>
+
+        <div class="status-bar">
+          <span id="statusText">Listo para dibujar ✨</span>
+          <span>Tip: en celular pellizca con 2 dedos para acercar/alejar 🔍</span>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const STORAGE_KEY = "lienzo_fer_data";
+    const MAX_HISTORY = 25;
+
+    const KAWAII_COLORS = [
+      "#ff5c97", "#ff8ab5", "#ffc2d8", "#ff6b6b", "#ffa07a", "#ffd166",
+      "#fff3a1", "#b8f2e6", "#7ae582", "#8ecae6", "#a2d2ff", "#bdb2ff",
+      "#cdb4db", "#f4a261", "#d4a373", "#8d5b4c", "#4b2d3a", "#1f1f1f"
+    ];
+
+    const ALL_MAGIC_EMOJIS = [
+      "✨", "💖", "⭐", "🌸", "🎀",
+      "💗", "🦋", "🌷", "🍓", "☁️",
+      "🌙", "💫", "🐾", "🧸", "🍭"
+    ];
+
+    let activeMagicEmojis = ["✨", "💖", "⭐", "🌸", "🎀"];
+
+    const canvas = document.getElementById("canvas");
+    const ctx = canvas.getContext("2d", { willReadFrequently: true });
+    const canvasViewport = document.getElementById("canvasViewport");
+    const canvasStage = document.getElementById("canvasStage");
+    const mirrorGuide = document.getElementById("mirrorGuide");
+    const magicBox = document.getElementById("magicBox");
+    const statusText = document.getElementById("statusText");
+    const toast = document.getElementById("toast");
+
+    const sizeRange = document.getElementById("sizeRange");
+    const sizeVal = document.getElementById("sizeVal");
+    const opacityRange = document.getElementById("opacityRange");
+    const opacityVal = document.getElementById("opacityVal");
+    const colorPicker = document.getElementById("colorPicker");
+    const mirrorBtn = document.getElementById("mirrorBtn");
+    const undoBtn = document.getElementById("undoBtn");
+    const redoBtn = document.getElementById("redoBtn");
+    const clearBtn = document.getElementById("clearBtn");
+    const downloadBtn = document.getElementById("downloadBtn");
+    const shareBtn = document.getElementById("shareBtn");
+    const fullscreenBtn = document.getElementById("fullscreenBtn");
+
+    const zoomOutBtn = document.getElementById("zoomOutBtn");
+    const zoomInBtn = document.getElementById("zoomInBtn");
+    const zoomResetBtn = document.getElementById("zoomResetBtn");
+    const zoomVal = document.getElementById("zoomVal");
+
+    let state = {
+      tool: "pen",
+      color: "#ff5c97",
+      size: 8,
+      opacity: 1,
+      mirror: false,
+      bgColor: "#ffffff"
+    };
+
+    let view = {
+      scale: 1,
+      tx: 0,
+      ty: 0
+    };
+    const MIN_SCALE = 1;
+    const MAX_SCALE = 4;
+
+    let isDrawing = false;
+    let isPanning = false;
+    let panStart = { x: 0, y: 0, tx: 0, ty: 0 };
+    let lastX = 0;
+    let lastY = 0;
+    let history = [];
+    let historyIndex = -1;
+    let lastMagicTime = 0;
+    let isFullscreen = false;
+
+    let activePointers = new Map();
+    let pinchStartDist = 0;
+    let pinchStartScale = 1;
+
+    function applyTransform() {
+      const vpRect = canvasViewport.getBoundingClientRect();
+      const maxTx = ((vpRect.width * view.scale) - vpRect.width) / 2;
+      const maxTy = ((vpRect.height * view.scale) - vpRect.height) / 2;
+      view.tx = Math.max(-maxTx, Math.min(maxTx, view.tx));
+      view.ty = Math.max(-maxTy, Math.min(maxTy, view.ty));
+
+      canvasStage.style.transform = `translate(${view.tx}px, ${view.ty}px) scale(${view.scale})`;
+      zoomVal.textContent = `${Math.round(view.scale * 100)}%`;
+      canvas.style.cursor = state.tool === "pan" ? "grab" : "crosshair";
+    }
+
+    function setZoom(newScale) {
+      view.scale = Math.max(MIN_SCALE, Math.min(MAX_SCALE, newScale));
+      if (view.scale === 1) {
+        view.tx = 0;
+        view.ty = 0;
+      }
+      applyTransform();
+    }
+
+    function toggleFullscreen() {
+      isFullscreen = !isFullscreen;
+      document.body.classList.toggle("is-fullscreen", isFullscreen);
+      fullscreenBtn.classList.toggle("active", isFullscreen);
+      fullscreenBtn.textContent = isFullscreen ? "✕ Salir de pantalla completa" : "⛶ Pantalla completa";
+      view.tx = 0;
+      view.ty = 0;
+      applyTransform();
+      showToast(isFullscreen ? "Pantalla completa activada ⛶ (Esc para salir)" : "Vista normal restaurada");
+    }
+
+    // Alta resolución interna del lienzo
+    function initCanvasSize() {
+      canvas.width = 1600;
+      canvas.height = 1000;
+      fillBackground(state.bgColor);
+    }
+
+    function fillBackground(color) {
+      ctx.save();
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = color;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.restore();
+    }
+
+    function showToast(msg) {
+      toast.textContent = msg;
+      toast.classList.add("show");
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => toast.classList.remove("show"), 2400);
+    }
+
+    function buildPalette() {
+      const paletteEl = document.getElementById("palette");
+      KAWAII_COLORS.forEach((hex) => {
+        const btn = document.createElement("button");
+        btn.className = "swatch" + (hex === state.color ? " active" : "");
+        btn.style.background = hex;
+        btn.title = hex;
+        btn.addEventListener("click", () => selectColor(hex, btn));
+        paletteEl.appendChild(btn);
+      });
+    }
+
+    function buildEmojiPicker() {
+      const grid = document.getElementById("emojiGrid");
+      ALL_MAGIC_EMOJIS.forEach((emoji) => {
+        const chip = document.createElement("button");
+        chip.className = "emoji-chip" + (activeMagicEmojis.includes(emoji) ? " active" : "");
+        chip.textContent = emoji;
+        chip.title = "Activar/desactivar " + emoji;
+        chip.addEventListener("click", () => {
+          const isActive = activeMagicEmojis.includes(emoji);
+          if (isActive) {
+            if (activeMagicEmojis.length === 1) {
+              showToast("Deja al menos 1 emoji activo ✨");
+              return;
+            }
+            activeMagicEmojis = activeMagicEmojis.filter((e) => e !== emoji);
+            chip.classList.remove("active");
+          } else {
+            activeMagicEmojis.push(emoji);
+            chip.classList.add("active");
+          }
+        });
+        grid.appendChild(chip);
+      });
+    }
+
+    function selectColor(hex, activeBtn = null) {
+      state.color = hex;
+      colorPicker.value = hex;
+      document.querySelectorAll(".swatch").forEach((s) => s.classList.remove("active"));
+      if (activeBtn) activeBtn.classList.add("active");
+      if (state.tool === "eraser" || state.tool === "pan") {
+        setTool("pen");
+      }
+    }
+
+    function setTool(toolName) {
+      state.tool = toolName;
+      document.querySelectorAll(".tool-btn[data-tool]").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.tool === toolName);
+      });
+      magicBox.classList.toggle("show", toolName === "magic");
+      canvas.style.cursor = toolName === "pan" ? "grab" : "crosshair";
+
+      const labels = {
+        pen: "Lápiz activo ✏️",
+        soft: "Pincel suave / acuarela 🖌️",
+        spray: "Aerógrafo activo ✨",
+        magic: "Pincel mágico activo 💖 (elige tus emojis)",
+        fill: "Relleno activo (toca una zona cerrada)",
+        eraser: "Borrador activo 🧽",
+        pan: "Modo Mover: arrastra el lienzo con zoom ✋"
+      };
+      statusText.textContent = labels[toolName] || "Listo";
+    }
+
+    function getPos(e) {
+      const rect = canvas.getBoundingClientRect();
+      return {
+        x: ((e.clientX - rect.left) / rect.width) * canvas.width,
+        y: ((e.clientY - rect.top) / rect.height) * canvas.height
+      };
+    }
+
+    function pushHistory() {
+      if (historyIndex < history.length - 1) {
+        history = history.slice(0, historyIndex + 1);
+      }
+      const dataUrl = canvas.toDataURL("image/png");
+      history.push(dataUrl);
+      if (history.length > MAX_HISTORY) {
+        history.shift();
+      } else {
+        historyIndex++;
+      }
+      updateHistoryButtons();
+      saveToLocalStorage(dataUrl);
+    }
+
+    function restoreFromDataUrl(dataUrl) {
+      const img = new Image();
+      img.onload = () => {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        saveToLocalStorage(dataUrl);
+      };
+      img.src = dataUrl;
+    }
+
+    function updateHistoryButtons() {
+      undoBtn.disabled = historyIndex <= 0;
+      redoBtn.disabled = historyIndex >= history.length - 1;
+    }
+
+    function saveToLocalStorage(dataUrl) {
+      try {
+        const payload = {
+          image: dataUrl,
+          bgColor: state.bgColor,
+          updatedAt: new Date().toISOString()
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+      } catch (err) {
+        // Ignorar si supera cuota
+      }
+    }
+
+    function loadFromLocalStorage() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) {
+          pushHistory();
+          return;
+        }
+        const saved = JSON.parse(raw);
+        if (saved.bgColor) {
+          state.bgColor = saved.bgColor;
+          document.querySelectorAll(".bg-chip").forEach((c) => {
+            c.classList.toggle("active", c.dataset.bg === state.bgColor);
+          });
+        }
+        if (saved.image) {
+          const img = new Image();
+          img.onload = () => {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            history = [canvas.toDataURL("image/png")];
+            historyIndex = 0;
+            updateHistoryButtons();
+          };
+          img.src = saved.image;
+        } else {
+          pushHistory();
+        }
+      } catch (err) {
+        pushHistory();
+      }
+    }
+
+    function drawSegment(x1, y1, x2, y2) {
+      ctx.save();
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+
+      if (state.tool === "eraser") {
+        ctx.strokeStyle = state.bgColor;
+        ctx.lineWidth = state.size * 2;
+        ctx.globalAlpha = 1;
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+      } else if (state.tool === "pen") {
+        ctx.strokeStyle = state.color;
+        ctx.lineWidth = state.size;
+        ctx.globalAlpha = state.opacity;
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+      } else if (state.tool === "soft") {
+        ctx.strokeStyle = state.color;
+        ctx.lineWidth = state.size * 2.1;
+        ctx.globalAlpha = Math.max(0.08, state.opacity * 0.25);
+        ctx.shadowColor = state.color;
+        ctx.shadowBlur = state.size * 1.4;
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+      } else if (state.tool === "spray") {
+        ctx.fillStyle = state.color;
+        ctx.globalAlpha = Math.max(0.12, state.opacity * 0.45);
+        const radius = state.size * 1.8;
+        const density = Math.max(12, state.size * 2);
+        for (let i = 0; i < density; i++) {
+          const angle = Math.random() * Math.PI * 2;
+          const dist = Math.random() * radius;
+          const sx = x2 + Math.cos(angle) * dist;
+          const sy = y2 + Math.sin(angle) * dist;
+          ctx.fillRect(sx, sy, 2.2, 2.2);
+        }
+      } else if (state.tool === "magic") {
+        const now = performance.now();
+        if (now - lastMagicTime > 28) {
+          lastMagicTime = now;
+          const pool = activeMagicEmojis.length > 0 ? activeMagicEmojis : ["✨"];
+          const symbol = pool[Math.floor(Math.random() * pool.length)];
+          ctx.globalAlpha = state.opacity;
+          ctx.font = `${Math.max(16, state.size * 2.4)}px sans-serif`;
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(symbol, x2 + (Math.random() - 0.5) * 16, y2 + (Math.random() - 0.5) * 16);
+        }
+      }
+
+      ctx.restore();
+    }
+
+    function drawWithMirror(x1, y1, x2, y2) {
+      drawSegment(x1, y1, x2, y2);
+      if (state.mirror) {
+        const mx1 = canvas.width - x1;
+        const mx2 = canvas.width - x2;
+        drawSegment(mx1, y1, mx2, y2);
+      }
+    }
+
+    function hexToRgba(hex) {
+      const clean = hex.replace("#", "");
+      const num = parseInt(clean, 16);
+      return [(num >> 16) & 255, (num >> 8) & 255, num & 255, Math.round(state.opacity * 255)];
+    }
+
+    function floodFill(startX, startY) {
+      const x = Math.floor(startX);
+      const y = Math.floor(startY);
+      const w = canvas.width;
+      const h = canvas.height;
+      const imgData = ctx.getImageData(0, 0, w, h);
+      const data = imgData.data;
+
+      const startIdx = (y * w + x) * 4;
+      const sr = data[startIdx];
+      const sg = data[startIdx + 1];
+      const sb = data[startIdx + 2];
+      const sa = data[startIdx + 3];
+
+      const [fr, fg, fb, fa] = hexToRgba(state.color);
+      if (Math.abs(sr - fr) < 8 && Math.abs(sg - fg) < 8 && Math.abs(sb - fb) < 8 && Math.abs(sa - fa) < 8) {
+        return;
+      }
+
+      const tolerance = 32;
+      const stack = [[x, y]];
+      const visited = new Uint8Array(w * h);
+
+      while (stack.length > 0) {
+        const [cx, cy] = stack.pop();
+        if (cx < 0 || cy < 0 || cx >= w || cy >= h) continue;
+        const pos = cy * w + cx;
+        if (visited[pos]) continue;
+        const idx = pos * 4;
+        if (
+          Math.abs(data[idx] - sr) <= tolerance &&
+          Math.abs(data[idx + 1] - sg) <= tolerance &&
+          Math.abs(data[idx + 2] - sb) <= tolerance
+        ) {
+          visited[pos] = 1;
+          data[idx] = fr;
+          data[idx + 1] = fg;
+          data[idx + 2] = fb;
+          data[idx + 3] = fa;
+          stack.push([cx + 1, cy], [cx - 1, cy], [cx, cy + 1], [cx, cy - 1]);
+        }
+      }
+      ctx.putImageData(imgData, 0, 0);
+      pushHistory();
+      showToast("Área rellenada ✨");
+    }
+
+    function getPointerDist() {
+      const pts = Array.from(activePointers.values());
+      if (pts.length < 2) return 0;
+      const dx = pts[0].x - pts[1].x;
+      const dy = pts[0].y - pts[1].y;
+      return Math.hypot(dx, dy);
+    }
+
+    canvasViewport.addEventListener("pointerdown", (e) => {
+      e.preventDefault();
+      activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+      if (activePointers.size === 2) {
+        isDrawing = false;
+        isPanning = false;
+        pinchStartDist = getPointerDist();
+        pinchStartScale = view.scale;
+        return;
+      }
+
+      if (state.tool === "pan") {
+        isPanning = true;
+        panStart = { x: e.clientX, y: e.clientY, tx: view.tx, ty: view.ty };
+        canvas.style.cursor = "grabbing";
+        return;
+      }
+
+      const pos = getPos(e);
+      if (state.tool === "fill") {
+        floodFill(pos.x, pos.y);
+        return;
+      }
+
+      isDrawing = true;
+      lastX = pos.x;
+      lastY = pos.y;
+      drawWithMirror(pos.x, pos.y, pos.x + 0.1, pos.y + 0.1);
+    });
+
+    window.addEventListener("pointermove", (e) => {
+      if (activePointers.has(e.pointerId)) {
+        activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      }
+
+      if (activePointers.size === 2) {
+        const dist = getPointerDist();
+        if (pinchStartDist > 0) {
+          setZoom(pinchStartScale * (dist / pinchStartDist));
+        }
+        return;
+      }
+
+      if (isPanning) {
+        view.tx = panStart.tx + (e.clientX - panStart.x);
+        view.ty = panStart.ty + (e.clientY - panStart.y);
+        applyTransform();
+        return;
+      }
+
+      if (!isDrawing) return;
+      const pos = getPos(e);
+      drawWithMirror(lastX, lastY, pos.x, pos.y);
+      lastX = pos.x;
+      lastY = pos.y;
+    });
+
+    function endPointer(e) {
+      activePointers.delete(e.pointerId);
+      if (isPanning) {
+        isPanning = false;
+        canvas.style.cursor = state.tool === "pan" ? "grab" : "crosshair";
+      }
+      if (isDrawing && activePointers.size === 0) {
+        isDrawing = false;
+        pushHistory();
+      }
+    }
+
+    window.addEventListener("pointerup", endPointer);
+    window.addEventListener("pointercancel", endPointer);
+
+    canvasViewport.addEventListener("wheel", (e) => {
+      if (e.ctrlKey || e.metaKey) {
+        e.preventDefault();
+        const delta = e.deltaY < 0 ? 0.2 : -0.2;
+        setZoom(view.scale + delta);
+      }
+    }, { passive: false });
+
+    zoomInBtn.addEventListener("click", () => setZoom(view.scale + 0.5));
+    zoomOutBtn.addEventListener("click", () => setZoom(view.scale - 0.5));
+    zoomResetBtn.addEventListener("click", () => {
+      view.scale = 1;
+      view.tx = 0;
+      view.ty = 0;
+      applyTransform();
+    });
+
+    fullscreenBtn.addEventListener("click", toggleFullscreen);
+
+    document.querySelectorAll(".tool-btn[data-tool]").forEach((btn) => {
+      btn.addEventListener("click", () => setTool(btn.dataset.tool));
+    });
+
+    sizeRange.addEventListener("input", () => {
+      state.size = Number(sizeRange.value);
+      sizeVal.textContent = `${state.size} px`;
+    });
+
+    opacityRange.addEventListener("input", () => {
+      state.opacity = Number(opacityRange.value) / 100;
+      opacityVal.textContent = `${opacityRange.value}%`;
+    });
+
+    colorPicker.addEventListener("input", () => {
+      selectColor(colorPicker.value);
+    });
+
+    mirrorBtn.addEventListener("click", () => {
+      state.mirror = !state.mirror;
+      mirrorBtn.classList.toggle("active", state.mirror);
+      mirrorBtn.textContent = state.mirror ? "↔️ Simetría: ON" : "↔️ Simetría: OFF";
+      mirrorGuide.classList.toggle("active", state.mirror);
+      showToast(state.mirror ? "Modo espejo activado ↔️" : "Modo espejo desactivado");
+    });
+
+    document.querySelectorAll(".bg-chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        const newBg = chip.dataset.bg;
+        if (!confirm("¿Cambiar el fondo del papel? Esto pintará un lienzo nuevo.")) return;
+        state.bgColor = newBg;
+        document.querySelectorAll(".bg-chip").forEach((c) => c.classList.remove("active"));
+        chip.classList.add("active");
+        fillBackground(newBg);
+        pushHistory();
+        showToast("Fondo actualizado ✨");
+      });
+    });
+
+    undoBtn.addEventListener("click", () => {
+      if (historyIndex > 0) {
+        historyIndex--;
+        restoreFromDataUrl(history[historyIndex]);
+        updateHistoryButtons();
+      }
+    });
+
+    redoBtn.addEventListener("click", () => {
+      if (historyIndex < history.length - 1) {
+        historyIndex++;
+        restoreFromDataUrl(history[historyIndex]);
+        updateHistoryButtons();
+      }
+    });
+
+    clearBtn.addEventListener("click", () => {
+      if (!confirm("¿Seguro que quieres limpiar todo el lienzo?")) return;
+      fillBackground(state.bgColor);
+      pushHistory();
+      showToast("Lienzo limpio 🧼");
+    });
+
+    function getExportBlob(callback) {
+      const exportCanvas = document.createElement("canvas");
+      exportCanvas.width = canvas.width;
+      exportCanvas.height = canvas.height;
+      const ectx = exportCanvas.getContext("2d");
+      ectx.drawImage(canvas, 0, 0);
+
+      ectx.save();
+      ectx.globalAlpha = 0.65;
+      ectx.font = "bold 20px system-ui, sans-serif";
+      ectx.fillStyle = state.bgColor === "#231b26" ? "#ffd6e8" : "#ff5c97";
+      ectx.textAlign = "right";
+      const dateStr = new Date().toLocaleDateString("es-CL");
+      ectx.fillText(`Hecho por Fer • ${dateStr}`, exportCanvas.width - 20, exportCanvas.height - 18);
+      ectx.restore();
+
+      exportCanvas.toBlob(callback, "image/png");
+    }
+
+    function downloadImage() {
+      getExportBlob((blob) => {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `dibujo-fer-${Date.now()}.png`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast("¡Dibujo descargado en PNG! 💾");
+      });
+    }
+
+    downloadBtn.addEventListener("click", downloadImage);
+
+    shareBtn.addEventListener("click", () => {
+      getExportBlob(async (blob) => {
+        const file = new File([blob], `dibujo-fer-${Date.now()}.png`, { type: "image/png" });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          try {
+            await navigator.share({
+              title: "Mi dibujo en el Lienzo",
+              text: "Mira el dibujito que hice 🎨💖",
+              files: [file]
+            });
+            showToast("¡Compartido! 💌");
+            return;
+          } catch (err) {
+            if (err.name === "AbortError") return;
+          }
+        }
+        downloadImage();
+      });
+    });
+
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && isFullscreen) {
+        toggleFullscreen();
+      } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") {
+        e.preventDefault();
+        if (e.shiftKey) redoBtn.click();
+        else undoBtn.click();
+      } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "y") {
+        e.preventDefault();
+        redoBtn.click();
+      }
+    });
+
+    initCanvasSize();
+    buildPalette();
+    buildEmojiPicker();
+    loadFromLocalStorage();
+  </script>
+</body>
+</html>
