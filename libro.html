@@ -1,0 +1,979 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Novatos & REM • Para Fer</title>
+  <link rel="icon" id="favicon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📖</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Nunito:wght@500;700;800&family=Playfair+Display:ital,wght@0,600;1,500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-glow: #2a1c36;
+      --bg-mid: #120d18;
+      --bg-deep: #09060d;
+      --accent: #ff8ab5;
+      --accent-2: #ffd1e6;
+      --btn-grad: linear-gradient(135deg, #ff6aa1, #e13d7a);
+      --text-dark: #3a2330;
+    }
+
+    body[data-theme="rem"] {
+      --bg-glow: #241942;
+      --bg-mid: #110c24;
+      --bg-deep: #070511;
+      --accent: #c7b8ff;
+      --accent-2: #ff9ec4;
+      --btn-grad: linear-gradient(135deg, #9b7bff, #d95fa2);
+      --text-dark: #2c2142;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 25%, var(--bg-glow) 0%, var(--bg-mid) 62%, var(--bg-deep) 100%);
+      font-family: 'Nunito', system-ui, -apple-system, sans-serif;
+      color: #fff;
+      transition: background 0.6s ease;
+    }
+
+    /* Fondo de estrellitas animadas */
+    .stars-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+    .star-dot {
+      position: absolute;
+      border-radius: 50%;
+      background: #fff;
+      opacity: 0.7;
+      animation: twinkle var(--dur, 3s) ease-in-out infinite alternate;
+    }
+    @keyframes twinkle {
+      0% { opacity: 0.15; transform: scale(0.7); }
+      100% { opacity: 0.95; transform: scale(1.25); }
+    }
+
+    /* Barra superior */
+    .topbar {
+      position: fixed;
+      top: 10px;
+      left: 10px;
+      right: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      z-index: 60;
+      pointer-events: none;
+    }
+    .topbar > * {
+      pointer-events: auto;
+    }
+    .pill-btn {
+      background: rgba(255, 255, 255, 0.13);
+      backdrop-filter: blur(10px);
+      border: 1.5px solid rgba(255, 255, 255, 0.25);
+      color: #fff;
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      text-decoration: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: transform 0.15s ease, background 0.15s ease;
+      white-space: nowrap;
+    }
+    .pill-btn:hover {
+      background: rgba(255, 255, 255, 0.25);
+      transform: translateY(-1px);
+    }
+
+    /* Selector central de libro */
+    .mode-switcher {
+      display: inline-flex;
+      align-items: center;
+      background: rgba(255, 255, 255, 0.12);
+      backdrop-filter: blur(10px);
+      border: 1.5px solid rgba(255, 255, 255, 0.25);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 2px;
+    }
+    .mode-btn {
+      border: none;
+      background: transparent;
+      color: rgba(255, 255, 255, 0.78);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      white-space: nowrap;
+    }
+    .mode-btn.active {
+      background: var(--btn-grad);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+    }
+
+    /* Contenedor principal */
+    .stage {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      gap: 10px;
+    }
+
+    /* PORTADA UNIFICADA */
+    .cover-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      background: radial-gradient(circle at 50% 35%, var(--bg-glow) 0%, var(--bg-deep) 78%);
+      transition: opacity 0.6s ease, visibility 0.6s ease, background 0.6s ease;
+    }
+    .cover-screen.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .cover-book {
+      position: relative;
+      width: min(365px, 92vw);
+      height: min(520px, 78vh);
+      background: linear-gradient(155deg, #fff5f9 0%, #ffe6f0 52%, #e9e0ff 100%);
+      border-radius: 12px 26px 26px 12px;
+      box-shadow:
+        -10px 0 24px rgba(0, 0, 0, 0.45),
+        0 24px 60px rgba(255, 92, 151, 0.26),
+        inset 14px 0 20px rgba(225, 61, 122, 0.12);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 32px 24px;
+      color: var(--text-dark);
+      overflow: hidden;
+    }
+
+    /* Borde de encaje blanco */
+    .lace-frame {
+      position: relative;
+    }
+    .lace-frame::before {
+      content: "";
+      position: absolute;
+      inset: 8px;
+      border: 2px dashed rgba(255, 255, 255, 0.92);
+      border-radius: inherit;
+      pointer-events: none;
+      z-index: 20;
+    }
+    .lace-edge-top,
+    .lace-edge-bottom {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 16px;
+      pointer-events: none;
+      z-index: 19;
+      background-image: radial-gradient(circle at 8px 8px, #ffffff 6px, transparent 6.5px);
+      background-size: 16px 16px;
+      background-repeat: repeat-x;
+      filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.18));
+    }
+    .lace-edge-top { top: -6px; }
+    .lace-edge-bottom { bottom: -6px; }
+
+    .cover-bow {
+      width: 68px;
+      height: 44px;
+      margin-bottom: 10px;
+      filter: drop-shadow(0 4px 10px rgba(225, 61, 122, 0.28));
+      animation: floatY 3s ease-in-out infinite;
+    }
+    @keyframes floatY {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+
+    .cover-subtitle {
+      font-size: 0.76rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: #c93b75;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+    .cover-title {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 2.15rem;
+      margin: 0;
+      color: #3a1f36;
+      line-height: 1.1;
+    }
+    .cover-artist {
+      font-family: 'Caveat', cursive;
+      font-size: 1.5rem;
+      color: #7d4e7c;
+      margin: 4px 0 18px;
+    }
+    .cover-dedication {
+      font-size: 0.88rem;
+      color: #5c3b55;
+      margin-bottom: 20px;
+      line-height: 1.45;
+      max-width: 255px;
+    }
+
+    .cover-choices {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      width: 100%;
+      max-width: 250px;
+    }
+    .open-btn {
+      color: #fff;
+      border: 3px solid #fff;
+      padding: 12px 20px;
+      border-radius: 999px;
+      font-size: 0.92rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.18);
+      transition: transform 0.16s ease;
+    }
+    .open-btn.novatos {
+      background: linear-gradient(135deg, #ff6aa1, #e13d7a);
+    }
+    .open-btn.rem {
+      background: linear-gradient(135deg, #9b7bff, #d95fa2);
+    }
+    .open-btn:active {
+      transform: scale(0.95);
+    }
+
+    /* ESCENA DEL LIBRO POP-UP */
+    .book-wrapper {
+      position: relative;
+      width: min(410px, 94vw);
+      height: min(555px, 73vh);
+      perspective: 1400px;
+      margin-top: 32px;
+    }
+
+    .book-frame {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 22px;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.58);
+      overflow: hidden;
+      background: #120d18;
+    }
+
+    /* Cada página pop-up */
+    .popup-page {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 34px 24px 30px;
+      text-align: center;
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(0.94) rotateY(-12deg);
+      transition: opacity 0.6s ease, transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+      overflow: hidden;
+    }
+    .popup-page.active {
+      opacity: 1;
+      pointer-events: auto;
+      transform: scale(1) rotateY(0deg);
+      z-index: 5;
+    }
+
+    .pop-item {
+      transform: translateY(34px) scale(0.75) rotateX(28deg);
+      opacity: 0;
+      transition:
+        transform 0.85s cubic-bezier(0.22, 1.28, 0.36, 1) var(--delay, 0.15s),
+        opacity 0.55s ease var(--delay, 0.15s);
+      transform-origin: bottom center;
+    }
+    .popup-page.active .pop-item {
+      transform: translateY(0) scale(1) rotateX(0deg);
+      opacity: 1;
+    }
+
+    .page-tag {
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      opacity: 0.8;
+      z-index: 4;
+    }
+    .page-lyric {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 1.2rem;
+      line-height: 1.48;
+      margin: 0;
+      z-index: 4;
+      max-width: 315px;
+      text-wrap: balance;
+    }
+    .page-lyric em {
+      font-family: 'Caveat', cursive;
+      font-size: 1.55rem;
+      font-style: normal;
+      display: block;
+      margin-top: 6px;
+    }
+    .pop-scene {
+      position: relative;
+      width: 100%;
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 3;
+    }
+
+    /* Estilos específicos de página - NOVATOS */
+    .n-page-1 { background: radial-gradient(circle at 72% 28%, #2c2142 0%, #141021 55%, #09070e 100%); color: #fff; }
+    .n-page-1 .page-lyric em { color: #ffd1e6; }
+    .n-page-2 { background: linear-gradient(180deg, #dff1ff 0%, #f3faff 55%, #ffffff 100%); color: #20405a; }
+    .n-page-2 .page-lyric em { color: #3a7cb8; }
+    .n-page-3 { background: linear-gradient(180deg, #fff5dc 0%, #ffe6f0 52%, #ffd4e6 100%); color: #4f263a; }
+    .n-page-3 .page-lyric em { color: #d63372; }
+    .n-page-4 { background: radial-gradient(circle at 50% 45%, #2a1d35 0%, #120d17 75%); color: #fff; }
+    .n-page-4 .page-lyric em { color: #ffb3d0; }
+    .n-page-5 { background: linear-gradient(165deg, #fff1f6 0%, #ffdbe9 55%, #ffc4dc 100%); color: #4a1e32; }
+    .n-page-5 .page-lyric em { color: #d9266d; }
+
+    /* Estilos específicos de página - REM */
+    .r-page-1 { background: radial-gradient(circle at 60% 25%, #2b2152 0%, #14102b 58%, #090616 100%); color: #fff; }
+    .r-page-1 .page-lyric em { color: #d5c7ff; }
+    .r-page-2 { background: linear-gradient(180deg, #e7e1ff 0%, #d8ecff 55%, #ffffff 100%); color: #29214a; }
+    .r-page-2 .page-lyric em { color: #5e43b8; }
+    .r-page-3 { background: linear-gradient(180deg, #fce8f4 0%, #e9e0ff 55%, #d6e9ff 100%); color: #3a2347; }
+    .r-page-3 .page-lyric em { color: #c43b7f; }
+    .r-page-4 { background: radial-gradient(circle at 50% 42%, #2c1e4a 0%, #110b22 75%); color: #fff; }
+    .r-page-4 .page-lyric em { color: #ffb3d9; }
+    .r-page-5 { background: linear-gradient(165deg, #f3ebff 0%, #ffe0ee 55%, #ffcae2 100%); color: #3d1d3c; }
+    .r-page-5 .page-lyric em { color: #a1358a; }
+
+    .moon-glow {
+      position: absolute;
+      width: 192px;
+      height: 192px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 240, 210, 0.32) 0%, transparent 70%);
+      animation: pulseGlow 3.2s ease-in-out infinite;
+    }
+    .moon-glow.lila {
+      background: radial-gradient(circle, rgba(205, 185, 255, 0.34) 0%, transparent 70%);
+    }
+    @keyframes pulseGlow {
+      0%, 100% { transform: scale(1); opacity: 0.65; }
+      50% { transform: scale(1.14); opacity: 1; }
+    }
+
+    .heart-beat {
+      animation: heartBeat 2s ease-in-out infinite;
+      transform-origin: center center;
+    }
+    @keyframes heartBeat {
+      0%, 100% { transform: scale(1); }
+      14% { transform: scale(1.08); }
+      28% { transform: scale(1); }
+      42% { transform: scale(1.05); }
+      70% { transform: scale(1); }
+    }
+
+    /* Controles inferiores */
+    .controls {
+      width: min(410px, 94vw);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      z-index: 20;
+    }
+    .progress-bar-wrap {
+      width: 100%;
+      height: 5px;
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-bar-fill {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      border-radius: 999px;
+      transition: width 0.2s linear;
+    }
+    .nav-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .circle-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.35);
+      background: rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(8px);
+      color: #fff;
+      font-size: 1.15rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.15s ease;
+    }
+    .circle-btn:active {
+      transform: scale(0.9);
+    }
+    .dots {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.35);
+      transition: all 0.25s ease;
+      cursor: pointer;
+    }
+    .dot.active {
+      width: 24px;
+      background: var(--accent);
+    }
+
+    @media (max-width: 400px) {
+      .pill-btn { padding: 6px 10px; font-size: 0.72rem; }
+      .mode-btn { padding: 5px 10px; font-size: 0.7rem; }
+    }
+  </style>
+</head>
+<body data-theme="novatos">
+  <div class="stars-bg" id="starsBg"></div>
+
+  <!-- Barra superior con selector sin recargar -->
+  <header class="topbar">
+    <a class="pill-btn" href="gachapon.html">← Gachapón</a>
+
+    <div class="mode-switcher" id="modeSwitcher">
+      <button class="mode-btn active" data-book="novatos">🎀 Novatos</button>
+      <button class="mode-btn" data-book="rem">🌙 REM</button>
+    </div>
+
+    <button class="pill-btn" id="audioToggleBtn">🎵 Pausar</button>
+  </header>
+
+  <!-- Portada inicial: Fer elige cuál abrir primero -->
+  <section class="cover-screen" id="coverScreen">
+    <div class="cover-book lace-frame">
+      <div class="lace-edge-top"></div>
+      <div class="lace-edge-bottom"></div>
+
+      <!-- Moño Hello Kitty -->
+      <svg class="cover-bow" viewBox="0 0 120 80" fill="none">
+        <path d="M58 40C40 16 12 10 10 40C8 68 38 64 58 40Z" fill="#ff5c97" stroke="#fff" stroke-width="5"/>
+        <path d="M62 40C80 16 108 10 110 40C112 68 82 64 62 40Z" fill="#ff5c97" stroke="#fff" stroke-width="5"/>
+        <circle cx="60" cy="40" r="14" fill="#ff4084" stroke="#fff" stroke-width="5"/>
+      </svg>
+
+      <div class="cover-subtitle">Libro Pop-up Musical</div>
+      <h1 class="cover-title">Novatos & REM</h1>
+      <div class="cover-artist">Humbe • para Fer</div>
+      <p class="cover-dedication">
+        Elige qué capítulo quieres abrir primero. Adentro puedes cambiar entre los dos en cualquier momento.
+      </p>
+
+      <div class="cover-choices">
+        <button class="open-btn novatos" data-start="novatos">🎀 Abrir Novatos ♫</button>
+        <button class="open-btn rem" data-start="rem">🌙 Abrir REM ♫</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Escenario del libro -->
+  <main class="stage">
+    <div class="book-wrapper">
+      <div class="book-frame lace-frame" id="bookFrame">
+        <div class="lace-edge-top"></div>
+        <div class="lace-edge-bottom"></div>
+        <!-- Aquí se renderizan dinámicamente las 5 páginas del libro activo -->
+      </div>
+    </div>
+
+    <!-- Controles inferiores -->
+    <div class="controls">
+      <div class="progress-bar-wrap">
+        <div class="progress-bar-fill" id="progressFill"></div>
+      </div>
+      <div class="nav-row">
+        <button class="circle-btn" id="prevBtn" aria-label="Página anterior">‹</button>
+        <div class="dots" id="dots"></div>
+        <button class="circle-btn" id="nextBtn" aria-label="Página siguiente">›</button>
+      </div>
+    </div>
+  </main>
+
+  <audio id="bgAudio" preload="auto"></audio>
+
+  <script>
+    // =========================================================================
+    // CONFIGURACIÓN DE AMBOS LIBROS (Humbe - Novatos & REM)
+    // =========================================================================
+    const BOOKS = {
+      novatos: {
+        title: "Novatos • Para Fer",
+        favicon: "🎀",
+        src: "novatos.mp3",
+        startTime: 41.5,
+        endTime: 162.0,
+        fadeOutSeconds: 4,
+        pageTriggers: [41.5, 85.0, 118.0, 130.0, 142.0],
+        pages: [
+          {
+            cls: "n-page-1",
+            tag: "Página 1 / 5 • El inicio",
+            svg: `<div class="moon-glow"></div>
+                  <svg class="pop-item" style="--delay:0.1s;" width="175" height="175" viewBox="0 0 180 180">
+                    <defs><radialGradient id="moonGrad" cx="35%" cy="35%" r="65%">
+                      <stop offset="0%" stop-color="#fffdf4"/><stop offset="100%" stop-color="#f2dfb8"/>
+                    </radialGradient></defs>
+                    <path d="M108 26 A64 64 0 1 0 150 128 A50 50 0 1 1 108 26 Z" fill="url(#moonGrad)" stroke="#fff" stroke-width="4"/>
+                    <circle cx="42" cy="48" r="5" fill="#ffd1e6"/><circle cx="144" cy="52" r="4" fill="#fff"/>
+                    <circle cx="30" cy="118" r="3.5" fill="#fff"/>
+                    <path d="M135 148 l3 7 7 3 -7 3 -3 7 -3 -7 -7 -3 7 -3z" fill="#ffe3f0"/>
+                  </svg>`,
+            lyric: `Tantas personas llegaron,<br>pero nadie con tu estilo...<em>eres un laberinto ✨</em>`
+          },
+          {
+            cls: "n-page-2",
+            tag: "Página 2 / 5 • Lo especial",
+            svg: `<svg class="pop-item" style="--delay:0.12s;" width="250" height="230" viewBox="0 0 250 230">
+                    <path d="M125 215 Q120 155 125 100" stroke="#6aa678" stroke-width="6" fill="none" stroke-linecap="round"/>
+                    <path d="M122 175 Q90 150 68 120" stroke="#6aa678" stroke-width="5" fill="none" stroke-linecap="round"/>
+                    <path d="M126 168 Q165 145 186 118" stroke="#6aa678" stroke-width="5" fill="none" stroke-linecap="round"/>
+                    <g transform="translate(125,85)">
+                      <ellipse cx="0" cy="-26" rx="14" ry="22" fill="#8ecae6" stroke="#fff" stroke-width="3"/>
+                      <ellipse cx="25" cy="-8" rx="14" ry="22" transform="rotate(72)" fill="#9ed4ee" stroke="#fff" stroke-width="3"/>
+                      <ellipse cx="16" cy="21" rx="14" ry="22" transform="rotate(144)" fill="#7abfe0" stroke="#fff" stroke-width="3"/>
+                      <ellipse cx="-16" cy="21" rx="14" ry="22" transform="rotate(216)" fill="#9ed4ee" stroke="#fff" stroke-width="3"/>
+                      <ellipse cx="-25" cy="-8" rx="14" ry="22" transform="rotate(288)" fill="#8ecae6" stroke="#fff" stroke-width="3"/>
+                      <circle r="11" fill="#ffe69a" stroke="#fff" stroke-width="3"/>
+                    </g>
+                    <g transform="translate(62,114) scale(0.68)">
+                      <ellipse cx="0" cy="-24" rx="13" ry="20" fill="#a2d2ff" stroke="#fff" stroke-width="3"/>
+                      <ellipse cx="22" cy="-7" rx="13" ry="20" transform="rotate(72)" fill="#bde0fe" stroke="#fff" stroke-width="3"/>
+                      <ellipse cx="14" cy="19" rx="13" ry="20" transform="rotate(144)" fill="#a2d2ff" stroke="#fff" stroke-width="3"/>
+                      <ellipse cx="-14" cy="19" rx="13" ry="20" transform="rotate(216)" fill="#bde0fe" stroke="#fff" stroke-width="3"/>
+                      <ellipse cx="-22" cy="-7" rx="13" ry="20" transform="rotate(288)" fill="#a2d2ff" stroke="#fff" stroke-width="3"/>
+                      <circle r="9" fill="#fff0b3" stroke="#fff" stroke-width="2.5"/>
+                    </g>
+                    <g transform="translate(190,112) scale(0.64)">
+                      <ellipse cx="0" cy="-24" rx="13" ry="20" fill="#a2d2ff" stroke="#fff" stroke-width="3"/>
+                      <ellipse cx="22" cy="-7" rx="13" ry="20" transform="rotate(72)" fill="#bde0fe" stroke="#fff" stroke-width="3"/>
+                      <ellipse cx="14" cy="19" rx="13" ry="20" transform="rotate(144)" fill="#a2d2ff" stroke="#fff" stroke-width="3"/>
+                      <ellipse cx="-14" cy="19" rx="13" ry="20" transform="rotate(216)" fill="#bde0fe" stroke="#fff" stroke-width="3"/>
+                      <ellipse cx="-22" cy="-7" rx="13" ry="20" transform="rotate(288)" fill="#a2d2ff" stroke="#fff" stroke-width="3"/>
+                      <circle r="9" fill="#fff0b3" stroke="#fff" stroke-width="2.5"/>
+                    </g>
+                  </svg>`,
+            lyric: `Eres tan especial,<br>tú eres tan especial...<em>te amo 💙</em>`
+          },
+          {
+            cls: "n-page-3",
+            tag: "Página 3 / 5 • Juntos",
+            svg: `<svg class="pop-item" style="--delay:0.12s;" width="250" height="230" viewBox="0 0 250 230">
+                    <circle cx="125" cy="70" r="38" fill="#ffd97d" stroke="#fff" stroke-width="5"/>
+                    <g transform="translate(88,150)">
+                      <ellipse cx="0" cy="-22" rx="13" ry="21" fill="#ff8ab5" stroke="#fff" stroke-width="3"/>
+                      <ellipse cx="21" cy="-7" rx="13" ry="21" transform="rotate(72)" fill="#ffadd0" stroke="#fff" stroke-width="3"/>
+                      <ellipse cx="13" cy="18" rx="13" ry="21" transform="rotate(144)" fill="#ff6aa1" stroke="#fff" stroke-width="3"/>
+                      <ellipse cx="-13" cy="18" rx="13" ry="21" transform="rotate(216)" fill="#ffadd0" stroke="#fff" stroke-width="3"/>
+                      <ellipse cx="-21" cy="-7" rx="13" ry="21" transform="rotate(288)" fill="#ff8ab5" stroke="#fff" stroke-width="3"/>
+                      <circle r="9" fill="#fff4bd" stroke="#fff" stroke-width="2.5"/>
+                    </g>
+                    <g transform="translate(162,144) scale(0.9)">
+                      <ellipse cx="0" cy="-22" rx="13" ry="21" fill="#ff8ab5" stroke="#fff" stroke-width="3"/>
+                      <ellipse cx="21" cy="-7" rx="13" ry="21" transform="rotate(72)" fill="#ffadd0" stroke="#fff" stroke-width="3"/>
+                      <ellipse cx="13" cy="18" rx="13" ry="21" transform="rotate(144)" fill="#ff6aa1" stroke="#fff" stroke-width="3"/>
+                      <ellipse cx="-13" cy="18" rx="13" ry="21" transform="rotate(216)" fill="#ffadd0" stroke="#fff" stroke-width="3"/>
+                      <ellipse cx="-21" cy="-7" rx="13" ry="21" transform="rotate(288)" fill="#ff8ab5" stroke="#fff" stroke-width="3"/>
+                      <circle r="9" fill="#fff4bd" stroke="#fff" stroke-width="2.5"/>
+                    </g>
+                    <circle cx="54" cy="60" r="5" fill="#fff"/><circle cx="196" cy="54" r="6" fill="#ff8ab5"/>
+                  </svg>`,
+            lyric: `Mirarnos a los ojos profundo<br>sin nunca más incomodarnos...<em>porque somos pareja perfecta 🌸</em>`
+          },
+          {
+            cls: "n-page-4",
+            tag: "Página 4 / 5 • Novatos",
+            svg: `<svg class="pop-item" style="--delay:0.12s;" width="260" height="220" viewBox="0 0 260 220">
+                    <text x="36" y="45" fill="#ffd1e6" font-size="22">♪</text>
+                    <text x="210" y="52" fill="#a2d2ff" font-size="24">♫</text>
+                    <circle cx="130" cy="36" r="5" fill="#ffe3f0"/>
+                    <g transform="translate(82,126)">
+                      <polygon points="-24,-18 -20,-42 -2,-26" fill="#ffc2d8" stroke="#fff" stroke-width="3"/>
+                      <polygon points="24,-18 20,-42 2,-26" fill="#ffc2d8" stroke="#fff" stroke-width="3"/>
+                      <circle r="28" fill="#ffc2d8" stroke="#fff" stroke-width="3"/>
+                      <circle cx="-10" cy="-4" r="3" fill="#3a2330"/><circle cx="10" cy="-4" r="3" fill="#3a2330"/>
+                      <circle cx="0" cy="4" r="3" fill="#ff5c97"/>
+                      <circle cx="16" cy="-24" r="5" fill="#ff4084" stroke="#fff" stroke-width="1.5"/>
+                    </g>
+                    <g transform="translate(178,126)">
+                      <polygon points="-24,-18 -20,-42 -2,-26" fill="#a2d2ff" stroke="#fff" stroke-width="3"/>
+                      <polygon points="24,-18 20,-42 2,-26" fill="#a2d2ff" stroke="#fff" stroke-width="3"/>
+                      <circle r="28" fill="#a2d2ff" stroke="#fff" stroke-width="3"/>
+                      <circle cx="-10" cy="-4" r="3" fill="#203245"/><circle cx="10" cy="-4" r="3" fill="#203245"/>
+                      <circle cx="0" cy="4" r="3" fill="#ff8ab5"/>
+                    </g>
+                    <path d="M130 112 C122 100 108 106 112 118 C116 128 130 136 130 136 C130 136 144 128 148 118 C152 106 138 100 130 112Z" fill="#ff5c97" stroke="#fff" stroke-width="2.5"/>
+                  </svg>`,
+            lyric: `Desde que lo iniciamos<br>de novatos, como Legos...<em>tú y yo embonamos 🎀</em>`
+          },
+          {
+            cls: "n-page-5",
+            tag: "Página 5 / 5 • Para Fer",
+            svg: `<div class="pop-item" style="--delay:0.12s;">
+                    <svg class="heart-beat" width="210" height="200" viewBox="0 0 210 200">
+                      <defs><radialGradient id="heartGrad" cx="35%" cy="30%" r="70%">
+                        <stop offset="0%" stop-color="#ff99bf"/><stop offset="55%" stop-color="#ff4d8e"/><stop offset="100%" stop-color="#c91d5e"/>
+                      </radialGradient></defs>
+                      <path d="M105 178 C105 178 24 126 24 68 C24 36 49 18 74 18 C90 18 100 28 105 38 C110 28 120 18 136 18 C161 18 186 36 186 68 C186 126 105 178 105 178 Z" fill="url(#heartGrad)" stroke="#fff" stroke-width="6"/>
+                      <ellipse cx="68" cy="56" rx="14" ry="8" transform="rotate(-28 68 56)" fill="rgba(255,255,255,0.45)"/>
+                    </svg>
+                  </div>`,
+            lyric: `En tantas maneras tú y yo empatamos...<em>te amo, Fer 💖</em>`
+          }
+        ]
+      },
+      rem: {
+        title: "REM • Para Fer",
+        favicon: "🌙",
+        src: "rem.mp3",
+        startTime: 2.0,
+        endTime: 138.0,
+        fadeOutSeconds: 4,
+        pageTriggers: [2.0, 45.0, 62.0, 85.0, 108.0],
+        pages: [
+          {
+            cls: "r-page-1",
+            tag: "Página 1 / 5 • El sueño",
+            svg: `<div class="moon-glow lila"></div>
+                  <svg class="pop-item" style="--delay:0.1s;" width="210" height="190" viewBox="0 0 210 190">
+                    <path d="M126 24 A54 54 0 1 0 162 112 A42 42 0 1 1 126 24 Z" fill="#ede6ff" stroke="#fff" stroke-width="4"/>
+                    <path d="M28 134 Q28 110 52 110 Q62 86 88 94 Q108 90 116 112 Q138 114 134 136 Q132 148 114 148 L46 148 Q28 148 28 134 Z" fill="#c7b8ff" stroke="#fff" stroke-width="3.5" opacity="0.95"/>
+                    <circle cx="48" cy="48" r="4" fill="#ff9ec4"/><circle cx="170" cy="54" r="3.5" fill="#fff"/>
+                    <circle cx="164" cy="146" r="4" fill="#a8d4ff"/>
+                  </svg>`,
+            lyric: `Me dormí para evitar<br>que te pensara...<em>donde busco mi paz es donde estás 🌙</em>`
+          },
+          {
+            cls: "r-page-2",
+            tag: "Página 2 / 5 • En mi sueño",
+            svg: `<svg class="pop-item" style="--delay:0.12s;" width="240" height="220" viewBox="0 0 240 220">
+                    <path d="M40 120 Q40 88 72 88 Q86 58 122 68 Q150 62 162 90 Q196 92 192 122 Q188 142 164 142 L68 142 Q40 142 40 120 Z" fill="#fff" stroke="#b9a8ff" stroke-width="4"/>
+                    <path d="M120 30 l4 9 9 4 -9 4 -4 9 -4 -9 -9 -4 9 -4z" fill="#9b7bff"/>
+                    <path d="M68 164 l3 7 7 3 -7 3 -3 7 -3 -7 -7 -3 7 -3z" fill="#6fb4ff"/>
+                    <path d="M168 168 l3 7 7 3 -7 3 -3 7 -3 -7 -7 -3 7 -3z" fill="#ff9ec4"/>
+                    <circle cx="120" cy="176" r="5" fill="#c7b8ff"/><circle cx="94" cy="156" r="3.5" fill="#a8d4ff"/>
+                    <circle cx="146" cy="154" r="3.5" fill="#ff9ec4"/>
+                  </svg>`,
+            lyric: `Y te vuelvo a soñar,<br>y te escucho decir...<em>nos besamos y te animas ☁️</em>`
+          },
+          {
+            cls: "r-page-3",
+            tag: "Página 3 / 5 • Acompañarte",
+            svg: `<svg class="pop-item" style="--delay:0.12s;" width="240" height="220" viewBox="0 0 240 220">
+                    <g transform="translate(88,125)">
+                      <ellipse cx="0" cy="-24" rx="13" ry="22" fill="#c7b8ff" stroke="#fff" stroke-width="3"/>
+                      <ellipse cx="22" cy="-7" rx="13" ry="22" transform="rotate(72)" fill="#d8ccff" stroke="#fff" stroke-width="3"/>
+                      <ellipse cx="14" cy="19" rx="13" ry="22" transform="rotate(144)" fill="#b19bff" stroke="#fff" stroke-width="3"/>
+                      <ellipse cx="-14" cy="19" rx="13" ry="22" transform="rotate(216)" fill="#d8ccff" stroke="#fff" stroke-width="3"/>
+                      <ellipse cx="-22" cy="-7" rx="13" ry="22" transform="rotate(288)" fill="#c7b8ff" stroke="#fff" stroke-width="3"/>
+                      <circle r="9" fill="#ffe79e" stroke="#fff" stroke-width="2.5"/>
+                    </g>
+                    <g transform="translate(158,108) scale(0.92)">
+                      <ellipse cx="0" cy="-24" rx="13" ry="22" fill="#ff9ec4" stroke="#fff" stroke-width="3"/>
+                      <ellipse cx="22" cy="-7" rx="13" ry="22" transform="rotate(72)" fill="#ffc2da" stroke="#fff" stroke-width="3"/>
+                      <ellipse cx="14" cy="19" rx="13" ry="22" transform="rotate(144)" fill="#ff7eb0" stroke="#fff" stroke-width="3"/>
+                      <ellipse cx="-14" cy="19" rx="13" ry="22" transform="rotate(216)" fill="#ffc2da" stroke="#fff" stroke-width="3"/>
+                      <ellipse cx="-22" cy="-7" rx="13" ry="22" transform="rotate(288)" fill="#ff9ec4" stroke="#fff" stroke-width="3"/>
+                      <circle r="9" fill="#fff2b2" stroke="#fff" stroke-width="2.5"/>
+                    </g>
+                    <circle cx="52" cy="60" r="5" fill="#fff"/><circle cx="192" cy="56" r="5.5" fill="#c7b8ff"/>
+                  </svg>`,
+            lyric: `Quédate conmigo,<br>que llevas mucho tiempo solo...<em>y yo te puedo acompañar 💫</em>`
+          },
+          {
+            cls: "r-page-4",
+            tag: "Página 4 / 5 • Melatonina",
+            svg: `<svg class="pop-item" style="--delay:0.12s;" width="260" height="220" viewBox="0 0 260 220">
+                    <text x="34" y="48" fill="#c7b8ff" font-size="22">♪</text>
+                    <text x="208" y="54" fill="#ff9ec4" font-size="24">♫</text>
+                    <text x="122" y="38" fill="#a8d4ff" font-size="18">Zzz</text>
+                    <g transform="translate(82,126)">
+                      <polygon points="-24,-18 -20,-42 -2,-26" fill="#d5c7ff" stroke="#fff" stroke-width="3"/>
+                      <polygon points="24,-18 20,-42 2,-26" fill="#d5c7ff" stroke="#fff" stroke-width="3"/>
+                      <circle r="28" fill="#d5c7ff" stroke="#fff" stroke-width="3"/>
+                      <path d="M-15 -2 Q-10 -8 -5 -2" stroke="#2c2142" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+                      <path d="M5 -2 Q10 -8 15 -2" stroke="#2c2142" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+                      <circle cx="0" cy="5" r="2.8" fill="#ff7eb0"/>
+                      <circle cx="16" cy="-24" r="5" fill="#ff5c97" stroke="#fff" stroke-width="1.5"/>
+                    </g>
+                    <g transform="translate(178,126)">
+                      <polygon points="-24,-18 -20,-42 -2,-26" fill="#a8d4ff" stroke="#fff" stroke-width="3"/>
+                      <polygon points="24,-18 20,-42 2,-26" fill="#a8d4ff" stroke="#fff" stroke-width="3"/>
+                      <circle r="28" fill="#a8d4ff" stroke="#fff" stroke-width="3"/>
+                      <path d="M-15 -2 Q-10 -8 -5 -2" stroke="#1f344d" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+                      <path d="M5 -2 Q10 -8 15 -2" stroke="#1f344d" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+                      <circle cx="0" cy="5" r="2.8" fill="#ff9ec4"/>
+                    </g>
+                    <path d="M130 112 C122 100 108 106 112 118 C116 128 130 136 130 136 C130 136 144 128 148 118 C152 106 138 100 130 112Z" fill="#ff8ab5" stroke="#fff" stroke-width="2.5"/>
+                  </svg>`,
+            lyric: `Nos besamos a escondidas,<br>quédate un poco más...<em>quiero poder aprovechar el sueño 🎀</em>`
+          },
+          {
+            cls: "r-page-5",
+            tag: "Página 5 / 5 • Para Fer",
+            svg: `<div class="pop-item" style="--delay:0.12s;">
+                    <svg class="heart-beat" width="210" height="200" viewBox="0 0 210 200">
+                      <defs><radialGradient id="heartRemGrad" cx="35%" cy="30%" r="72%">
+                        <stop offset="0%" stop-color="#e1d6ff"/><stop offset="52%" stop-color="#b49bff"/><stop offset="100%" stop-color="#d95fa2"/>
+                      </radialGradient></defs>
+                      <path d="M105 178 C105 178 24 126 24 68 C24 36 49 18 74 18 C90 18 100 28 105 38 C110 28 120 18 136 18 C161 18 186 36 186 68 C186 126 105 178 105 178 Z" fill="url(#heartRemGrad)" stroke="#fff" stroke-width="6"/>
+                      <ellipse cx="68" cy="56" rx="14" ry="8" transform="rotate(-28 68 56)" fill="rgba(255,255,255,0.48)"/>
+                    </svg>
+                  </div>`,
+            lyric: `Cierra los ojos, piensa en mí...<br>yo siempre pienso en ti...<em>tan lindo verte aquí, Fer 💜</em>`
+          }
+        ]
+      }
+    };
+
+    const coverScreen = document.getElementById("coverScreen");
+    const bookFrame = document.getElementById("bookFrame");
+    const audioToggleBtn = document.getElementById("audioToggleBtn");
+    const prevBtn = document.getElementById("prevBtn");
+    const nextBtn = document.getElementById("nextBtn");
+    const dotsWrap = document.getElementById("dots");
+    const progressFill = document.getElementById("progressFill");
+    const audio = document.getElementById("bgAudio");
+    const favicon = document.getElementById("favicon");
+    const modeBtns = Array.from(document.querySelectorAll(".mode-btn"));
+
+    let activeBookKey = "novatos";
+    let currentPage = 0;
+    let manualOverride = false;
+    let pageEls = [];
+    let dotEls = [];
+
+    // Cielo estrellado
+    const starsBg = document.getElementById("starsBg");
+    for (let i = 0; i < 70; i++) {
+      const s = document.createElement("div");
+      s.className = "star-dot";
+      const size = Math.random() * 2.6 + 1;
+      s.style.width = `${size}px`;
+      s.style.height = `${size}px`;
+      s.style.left = `${Math.random() * 100}%`;
+      s.style.top = `${Math.random() * 100}%`;
+      s.style.setProperty("--dur", `${2 + Math.random() * 3.5}s`);
+      starsBg.appendChild(s);
+    }
+
+    // Renderizar un libro dentro de la misma página sin recargar
+    function loadBook(bookKey, autoPlay = true) {
+      activeBookKey = bookKey;
+      const book = BOOKS[bookKey];
+      manualOverride = false;
+      currentPage = 0;
+
+      // Tema, título y favicon
+      document.body.setAttribute("data-theme", bookKey);
+      document.title = book.title;
+      favicon.href = `data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>${book.favicon}</text></svg>`;
+
+      // Botones del selector superior
+      modeBtns.forEach(b => b.classList.toggle("active", b.dataset.book === bookKey));
+
+      // Construir las 5 páginas pop-up manteniendo el encaje blanco
+      bookFrame.innerHTML = `<div class="lace-edge-top"></div><div class="lace-edge-bottom"></div>` +
+        book.pages.map((p, i) => `
+          <article class="popup-page ${p.cls} ${i === 0 ? "active" : ""}" data-page="${i}">
+            <div class="page-tag">${p.tag}</div>
+            <div class="pop-scene">${p.svg}</div>
+            <p class="page-lyric pop-item" style="--delay:0.25s;">${p.lyric}</p>
+          </article>
+        `).join("");
+
+      pageEls = Array.from(bookFrame.querySelectorAll(".popup-page"));
+
+      // Puntos de paginación
+      dotsWrap.innerHTML = book.pages.map((_, i) =>
+        `<div class="dot ${i === 0 ? "active" : ""}" data-idx="${i}"></div>`
+      ).join("");
+      dotEls = Array.from(dotsWrap.querySelectorAll(".dot"));
+      dotEls.forEach(d => {
+        d.addEventListener("click", () => {
+          manualOverride = true;
+          showPage(Number(d.dataset.idx));
+        });
+      });
+
+      progressFill.style.width = "0%";
+
+      // Cambiar audio al instante
+      audio.pause();
+      audio.src = book.src;
+      audio.volume = 1;
+      audio.load();
+
+      const startPlayback = () => {
+        audio.currentTime = book.startTime;
+        if (autoPlay) {
+          audio.play().then(() => {
+            audioToggleBtn.textContent = "🎵 Pausar";
+          }).catch(() => {
+            audioToggleBtn.textContent = "▶ Reproducir";
+          });
+        }
+      };
+
+      if (audio.readyState >= 1) {
+        startPlayback();
+      } else {
+        audio.addEventListener("loadedmetadata", startPlayback, { once: true });
+      }
+    }
+
+    function showPage(index) {
+      if (!pageEls.length) return;
+      currentPage = Math.max(0, Math.min(pageEls.length - 1, index));
+      pageEls.forEach((p, i) => p.classList.toggle("active", i === currentPage));
+      dotEls.forEach((d, i) => d.classList.toggle("active", i === currentPage));
+    }
+
+    // Botones de la portada
+    document.querySelectorAll(".open-btn[data-start]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        coverScreen.classList.add("hidden");
+        loadBook(btn.dataset.start, true);
+      });
+    });
+
+    // Selector superior (cambia en la misma página sin recargar)
+    modeBtns.forEach(btn => {
+      btn.addEventListener("click", () => {
+        if (btn.dataset.book === activeBookKey && !coverScreen.classList.contains("hidden")) {
+          coverScreen.classList.add("hidden");
+          loadBook(btn.dataset.book, true);
+          return;
+        }
+        coverScreen.classList.add("hidden");
+        loadBook(btn.dataset.book, true);
+      });
+    });
+
+    // Play / Pausa / Repetir
+    audioToggleBtn.addEventListener("click", () => {
+      const book = BOOKS[activeBookKey];
+      if (audio.paused) {
+        if (audio.currentTime >= book.endTime) {
+          audio.currentTime = book.startTime;
+          audio.volume = 1;
+          manualOverride = false;
+        }
+        audio.play().then(() => {
+          audioToggleBtn.textContent = "🎵 Pausar";
+        }).catch(() => {});
+      } else {
+        audio.pause();
+        audioToggleBtn.textContent = "▶ Reproducir";
+      }
+    });
+
+    // Flechas manuales
+    prevBtn.addEventListener("click", () => {
+      manualOverride = true;
+      showPage(currentPage - 1);
+    });
+    nextBtn.addEventListener("click", () => {
+      manualOverride = true;
+      showPage(currentPage + 1);
+    });
+
+    // Sincronización automática con la canción activa
+    audio.addEventListener("timeupdate", () => {
+      const book = BOOKS[activeBookKey];
+      const t = audio.currentTime;
+      const total = book.endTime - book.startTime;
+      const elapsed = Math.max(0, Math.min(total, t - book.startTime));
+      progressFill.style.width = `${(elapsed / total) * 100}%`;
+
+      if (!manualOverride) {
+        let targetPage = 0;
+        for (let i = 0; i < book.pageTriggers.length; i++) {
+          if (t >= book.pageTriggers[i]) targetPage = i;
+        }
+        if (targetPage !== currentPage) showPage(targetPage);
+      }
+
+      const remaining = book.endTime - t;
+      if (remaining <= book.fadeOutSeconds && remaining > 0) {
+        audio.volume = Math.max(0, remaining / book.fadeOutSeconds);
+      } else if (t >= book.endTime) {
+        audio.pause();
+        audio.volume = 1;
+        audioToggleBtn.textContent = "↻ Repetir";
+      }
+    });
+  </script>
+</body>
+</html>
