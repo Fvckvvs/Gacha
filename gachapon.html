@@ -1433,6 +1433,8 @@
       'gacha': { coins: 20, dust: 5, msg: '¡Gacha fan! +20 ⭐ y +5 ✨' },
       'pinguino': { coins: 20, dust: 5, msg: '¡Pingüinito! +20 ⭐ y +5 ✨' },
       'fersita': { coins: 40, dust: 15, emblem: 'Suerte Estelar', msg: '¡Fersita! +40 ⭐, +15 ✨ y emblema Suerte Estelar 🌟' },
+      'feliz2027': { nyCoins: 150, reusable: false, msg:'¡Feliz Año Nuevo 2027! +150 🎆' },
+      'brindis': { nyCoins: 50, reusable: false, msg: '¡Salud! +50 🎆 para tu gachapón' },
       'feliznavidad': { xmas: 5, unlockXmas: true, msg: '¡Feliz Navidad! 🎄 +5 Arbolitos, Skin de Navidad, Bola Navideña y Sonido de Cascabeles desbloqueados ✨' },
       'reno': { xmas: 3, msg: '¡Reno! +3 🎄 Arbolitos' },
       'nieve': { xmas: 3, msg: '¡Nieve! +3 🎄 Arbolitos' },
@@ -3111,6 +3113,7 @@
         if (d.dust) state.dust += d.dust;
         if (d.xmas) state.xmasCoins = (state.xmasCoins || 0) + d.xmas;
         if (d.ny) state.nyCoins = (state.nyCoins || 0) + d.ny;
+        if (d.nyCoins) state.nyCoins = (state.nyCoins || 0) + d.nyCoins;
         if (d.emblem && !state.emblems.includes(d.emblem)) state.emblems.push(d.emblem);
         if (d.unlockXmas) {
           state.xmasUnlocked = true;
