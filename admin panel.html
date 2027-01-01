@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Panel Admin — Gachapón de Fer</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: #0f172a; color: #f8fafc; padding: 14px; }
+    h1 { font-size: 20px; color: #f9a8d4; margin-bottom: 4px; }
+    .sub { font-size: 12px; color: #94a3b8; margin-bottom: 14px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 12px; }
+    .card { background: #1e293b; border: 1px solid #334155; border-radius: 14px; padding: 14px; }
+    .card h2 { font-size: 14px; color: #fde68a; margin-bottom: 10px; border-bottom: 1px dashed #475569; padding-bottom: 6px; }
+    .stats-edit { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; font-size: 12px; margin-bottom: 10px; }
+    .field { background: #0f172a; padding: 7px 8px; border-radius: 8px; border: 1px solid #334155; }
+    .field label { display: block; color: #94a3b8; font-size: 11px; margin-bottom: 4px; }
+    .field input { width: 100%; min-width: 0; padding: 6px 8px; font-size: 12px; }
+    .mini-meta { font-size: 11px; color: #cbd5e1; margin-bottom: 8px; display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .row { display: flex; gap: 6px; margin-bottom: 8px; flex-wrap: wrap; }
+    input, select, textarea {
+      flex: 1; min-width: 110px; padding: 8px; border-radius: 8px;
+      border: 1px solid #475569; background: #0f172a; color: #fff; font-size: 13px;
+    }
+    button {
+      padding: 8px 12px; border: none; border-radius: 8px; font-weight: 700;
+      cursor: pointer; background: #ec4899; color: #fff; font-size: 12px;
+    }
+    button.sec { background: #3b82f6; }
+    button.warn { background: #f59e0b; color: #111; }
+    button.del { background: #ef4444; }
+    button.okbtn { background: #10b981; color: #06281e; }
+    .log-box { max-height: 330px; overflow-y: auto; display: flex; flex-direction: column; gap: 7px; font-size: 12px; }
+    .log-item { background: #0f172a; border-left: 3px solid #ec4899; padding: 8px 10px; border-radius: 8px; }
+    .log-item.from-fer { border-left-color: #38bdf8; }
+    .log-item.from-admin { border-left-color: #f59e0b; background: #172033; }
+    .log-item small { color: #94a3b8; display: block; margin-bottom: 3px; }
+    .badge { display: inline-block; padding: 1px 6px; border-radius: 999px; font-size: 10px; font-weight: 700; margin-right: 4px; }
+    .badge-fer { background: rgba(56, 189, 248, 0.2); color: #7dd3fc; }
+    .badge-admin { background: rgba(245, 158, 11, 0.2); color: #fcd34d; }
+    .ok { color: #4ade80; font-size: 12px; margin-top: 6px; min-height: 16px; }
+    .hint { font-size: 11px; color: #94a3b8; margin-bottom: 8px; }
+  </style>
+</head>
+<body>
+  <h1>👑 Panel Admin — Gachapón de Fer</h1>
+  <div class="sub" id="conn-status">Conectando con Firebase...</div>
+
+  <div class="grid">
+    <!-- 1. ESTADO EN VIVO EDITABLE -->
+    <div class="card">
+      <h2>📊 Estado en vivo de Fer (editable)</h2>
+      <div class="mini-meta">
+        <span id="meta-level">Nivel: -</span>
+        <span id="meta-inv">Colección: 0 · Shinies: 0</span>
+      </div>
+      <div class="stats-edit">
+        <div class="field"><label for="s-name">Nombre</label><input id="s-name" type="text" /></div>
+        <div class="field"><label for="s-xp">XP total (Nivel 1-100)</label><input id="s-xp" type="number" min="0" /></div>
+        <div class="field"><label for="s-coins">Monedas ⭐</label><input id="s-coins" type="number" /></div>
+        <div class="field"><label for="s-dust">Polvo ✨</label><input id="s-dust" type="number" /></div>
+        <div class="field"><label for="s-xmas">Navidad 🎄</label><input id="s-xmas" type="number" /></div>
+        <div class="field"><label for="s-ny">Año Nuevo 🎆</label><input id="s-ny" type="number" /></div>
+        <div class="field"><label for="s-spins">Tiradas</label><input id="s-spins" type="number" min="0" /></div>
+        <div class="field"><label for="s-pity">Pity</label><input id="s-pity" type="number" min="0" /></div>
+      </div>
+      <div class="row">
+        <button class="okbtn" id="btn-save-stats">Guardar cambios en vivo</button>
+        <button class="sec" id="btn-sync-stats" type="button">Revertir a Firebase</button>
+      </div>
+      <div class="ok" id="msg-stats"></div>
+    </div>
+
+    <!-- 2. MONEDAS -->
+    <div class="card">
+      <h2>💰 Dar o quitar monedas</h2>
+      <div class="row">
+        <input type="number" id="c-coins" placeholder="Monedas ⭐ (ej. 50 o -10)" />
+        <input type="number" id="c-dust" placeholder="Polvo ✨" />
+      </div>
+      <div class="row">
+        <input type="number" id="c-xmas" placeholder="Navidad 🎄" />
+        <input type="number" id="c-ny" placeholder="Año Nuevo 🎆" />
+      </div>
+      <button id="btn-send-currency">Enviar monedas</button>
+      <div class="ok" id="msg-currency"></div>
+    </div>
+
+    <!-- 3. PELUCHES / CUPONES CON CATÁLOGO BUSCABLE -->
+    <div class="card">
+      <h2>🧸🎟️ Dar o quitar peluche / cupón</h2>
+      <div class="hint" id="catalog-status">Cargando catálogo...</div>
+      <div class="row">
+        <input type="text" id="p-id" list="catalog-ids" placeholder="Escribe o elige ID de peluche / cupón..." />
+        <datalist id="catalog-ids"></datalist>
+        <input type="number" id="p-qty" value="1" min="1" style="max-width:75px;" />
+      </div>
+      <div class="row">
+        <select id="p-type-filter" title="Filtrar categoría" style="max-width:140px;">
+          <option value="all">Todos los tipos</option>
+          <option value="peluche">🧸 Peluches</option>
+          <option value="cupón">🎟️ Cupones</option>
+          <option value="fusión">🔮 Fusiones</option>
+          <option value="navidad">🎄 Navidad</option>
+          <option value="año nuevo">🎆 Año Nuevo</option>
+          <option value="inventario">🎒 Solo inventario</option>
+        </select>
+        <select id="p-quick-select" title="Selector rápido">
+          <option value="">— Selector rápido —</option>
+        </select>
+      </div>
+      <label style="font-size:12px;display:flex;gap:6px;align-items:center;margin-bottom:8px;">
+        <input type="checkbox" id="p-shiny" style="flex:0;" /> Dar versión ✨ Shiny
+      </label>
+      <div class="row">
+        <button id="btn-give-prize">Dar premio</button>
+        <button class="del" id="btn-rem-prize">Quitar del inventario</button>
+      </div>
+      <div class="ok" id="msg-prize"></div>
+    </div>
+
+    <!-- 4. EMBLEMAS Y MENSAJES -->
+    <div class="card">
+      <h2>🏅 Emblemas y mensaje directo</h2>
+      <div class="row">
+        <input type="text" id="e-name" placeholder="Ej: Suerte Estelar, Reina Nivel 100" />
+        <button class="sec" id="btn-give-emblem">Dar emblema</button>
+      </div>
+      <div class="row" style="margin-top:10px;">
+        <input type="text" id="m-text" placeholder="Escribe un mensaje para su buzón..." />
+        <button id="btn-send-msg">Enviar</button>
+      </div>
+      <div class="ok" id="msg-extra"></div>
+    </div>
+
+    <!-- 5. AVANZAR TIEMPO (MANTIENE RACHA) -->
+    <div class="card">
+      <h2>⏳ Avanzar tiempo (+1 día Chile) y stock</h2>
+      <div class="hint">Avanza el día en zona horaria Chile para reclamar de nuevo y sumar racha (ej. 1d → 2d).</div>
+      <div class="row">
+        <button class="warn" data-reset="daily">Bono Diario (+1d)</button>
+        <button class="warn" data-reset="chest">Cofre Diario (+1d)</button>
+        <button class="warn" data-reset="shop">Tienda Hoy (+1d)</button>
+        <button class="warn" data-reset="coupons">Stock Cupones</button>
+        <button class="warn" data-reset="missions">Misiones Diarias (+1d)</button>
+        <button class="del" data-reset="all">Avanzar TODO (+1d)</button>
+      </div>
+      <div class="row" style="margin-top:10px;">
+        <button class="sec" id="btn-xmas-on">Mostrar Navidad</button>
+        <button class="sec" id="btn-xmas-off">Ocultar Navidad</button>
+      </div>
+      <div class="ok" id="msg-reset"></div>
+    </div>
+
+    <!-- 6. NOTAS DIFERENCIADAS (FER VS ADMIN) -->
+    <div class="card">
+      <h2>💌 Notas, deseos y mural (Fer vs Tú)</h2>
+      <div class="row">
+        <select id="filter-notes" style="max-width:100%;">
+          <option value="all">Ver todos (Fer + Admin + Mural)</option>
+          <option value="fer">Solo Fer (buzón / deseos / mural)</option>
+          <option value="admin">Solo Tú (enviados desde Admin)</option>
+        </select>
+      </div>
+      <div class="log-box" id="notes-box">Cargando...</div>
+    </div>
+
+    <!-- 7. ACTIVIDAD -->
+    <div class="card" style="grid-column: 1 / -1;">
+      <h2>📜 Actividad en tiempo real (todo lo que hace y le sale)</h2>
+      <div class="log-box" id="logs-box">Esperando actividad...</div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getDatabase, ref, onValue, push, set } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCoXeYS8hU296UA9jw16OWMiFlYRU1YUn8",
+      authDomain: "gachapon-9e9a7.firebaseapp.com",
+      databaseURL: "https://gachapon-9e9a7-default-rtdb.firebaseio.com",
+      projectId: "gachapon-9e9a7",
+      storageBucket: "gachapon-9e9a7.firebasestorage.app",
+      messagingSenderId: "81085819532",
+      appId: "1:81085819532:web:3b2626bc8b804824ece9a9"
+    };
+
+    const EMBEDDED_CATALOG = [
+      // Peluches Comunes
+      { id: "kitty", name: "Hello Kitty", type: "peluche", rarity: "common" },
+      { id: "bear", name: "Osito", type: "peluche", rarity: "common" },
+      { id: "star", name: "Estrella Dormilona", type: "peluche", rarity: "common" },
+      { id: "cloud", name: "Nubecita Esponjosa", type: "peluche", rarity: "common" },
+      { id: "capy", name: "Capibara", type: "peluche", rarity: "common" },
+      { id: "cat_white", name: "Mía", type: "peluche", rarity: "common" },
+      { id: "cat_fluffy", name: "Kira", type: "peluche", rarity: "common" },
+      { id: "cat_tabby", name: "Argus", type: "peluche", rarity: "common" },
+      { id: "sanrio_pochacco", name: "Pochacco", type: "peluche", rarity: "common" },
+      { id: "sanrio_keroppi", name: "Keroppi", type: "peluche", rarity: "common" },
+      { id: "sanrio_badtzmaru", name: "Badtz-Maru", type: "peluche", rarity: "common" },
+      { id: "sanrio_tuxedosam", name: "Tuxedosam", type: "peluche", rarity: "common" },
+      { id: "sanrio_hangyodon", name: "Hangyodon", type: "peluche", rarity: "common" },
+      { id: "panda_1", name: "Panda Gigante", type: "peluche", rarity: "common" },
+      { id: "panda_2", name: "Panda con Bambú", type: "peluche", rarity: "common" },
+      { id: "panda_3", name: "Panda Bebé", type: "peluche", rarity: "common" },
+      { id: "nutria_1", name: "Nutria de Río", type: "peluche", rarity: "common" },
+      { id: "nutria_2", name: "Nutria con Conchita", type: "peluche", rarity: "common" },
+      { id: "nutria_3", name: "Nutria Durmiendo", type: "peluche", rarity: "common" },
+      { id: "bunny_pj", name: "Conejito en Pijama", type: "peluche", rarity: "common" },
+      { id: "axolotl", name: "Ajolote Rosita", type: "peluche", rarity: "common" },
+      { id: "duckling", name: "Patito", type: "peluche", rarity: "common" },
+      { id: "fox", name: "Zorrito Dormido", type: "peluche", rarity: "common" },
+      { id: "penguin", name: "Pingüinito", type: "peluche", rarity: "common" },
+      { id: "deer", name: "Ciervito Tímido", type: "peluche", rarity: "common" },
+      { id: "koala", name: "Koala Tranquilo", type: "peluche", rarity: "common" },
+      { id: "frog", name: "Ranita Feliz", type: "peluche", rarity: "common" },
+      { id: "hamster", name: "Hámster Cachetón", type: "peluche", rarity: "common" },
+      { id: "owl", name: "Búho Nocturno", type: "peluche", rarity: "common" },
+      { id: "seal", name: "Foca Redondita", type: "peluche", rarity: "common" },
+      { id: "hedgehog", name: "Erizo Pequeño", type: "peluche", rarity: "common" },
+      { id: "puppy", name: "Perrito Fiel", type: "peluche", rarity: "common" },
+      { id: "chick", name: "Pollito Pío", type: "peluche", rarity: "common" },
+      { id: "whale", name: "Ballenita Azul", type: "peluche", rarity: "common" },
+      { id: "dolphin", name: "Delfín Saltarín", type: "peluche", rarity: "common" },
+      { id: "snail", name: "Caracol Lento", type: "peluche", rarity: "common" },
+      { id: "bee", name: "Abejita Miel", type: "peluche", rarity: "common" },
+      { id: "butterfly", name: "Mariposa Azul", type: "peluche", rarity: "common" },
+      { id: "ladybug", name: "Mariquita", type: "peluche", rarity: "common" },
+      { id: "flamingo", name: "Flamenco Rosa", type: "peluche", rarity: "common" },
+      { id: "alpaca", name: "Alpaca Esponjosa", type: "peluche", rarity: "common" },
+      { id: "sloth", name: "Perezoso Zen", type: "peluche", rarity: "common" },
+      { id: "rabbit_moon", name: "Conejito Lunar", type: "peluche", rarity: "common" },
+      { id: "squirrel", name: "Ardilla Bellota", type: "peluche", rarity: "common" },
+      { id: "turtle", name: "Tortuguita", type: "peluche", rarity: "common" },
+      { id: "v6_shiba", name: "Shiba Inu", type: "peluche", rarity: "common" },
+      { id: "v6_corgi", name: "Corgi Patitas", type: "peluche", rarity: "common" },
+      { id: "v6_quokka", name: "Quokka Sonriente", type: "peluche", rarity: "common" },
+      { id: "v6_foca_pastel", name: "Foca Pastel", type: "peluche", rarity: "common" },
+      { id: "v6_marshmallow", name: "Malvavisco Rosa", type: "peluche", rarity: "common" },
+      { id: "v6_macaron", name: "Macaron Menta", type: "peluche", rarity: "common" },
+      { id: "pulpito", name: "Pulpito Ondulado", type: "peluche", rarity: "common" },
+      { id: "arquitecta", name: "Arquitecta Bloxburg", type: "peluche", rarity: "common" },
+      { id: "tarde_nublada", name: "Tarde Nublada", type: "peluche", rarity: "common" },
+      { id: "peluche_fav", name: "Peluche Favorito", type: "peluche", rarity: "common" },
+      { id: "cafe_mad", name: "Café de Madrugada", type: "peluche", rarity: "common" },
+      { id: "sol_4pm", name: "Sol de las 4 PM", type: "peluche", rarity: "common" },
+      { id: "almohada", name: "Almohada Oficial", type: "peluche", rarity: "common" },
+      { id: "cobija_doble", name: "Cobija Doble", type: "peluche", rarity: "common" },
+      { id: "taza_choc", name: "Taza de Chocolate", type: "peluche", rarity: "common" },
+      { id: "silla_juego", name: "Silla de Juego", type: "peluche", rarity: "common" },
+      { id: "planta_balcon", name: "Planta de Balcón", type: "peluche", rarity: "common" },
+      { id: "te_caliente", name: "Tetera Caliente", type: "peluche", rarity: "common" },
+      { id: "dona_rosa", name: "Dona Glaseada", type: "peluche", rarity: "common" },
+      { id: "helado", name: "Helado de Fresa", type: "peluche", rarity: "common" },
+      { id: "cupcake", name: "Cupcake Pastel", type: "peluche", rarity: "common" },
+      { id: "onigiri", name: "Onigiri Tierno", type: "peluche", rarity: "common" },
+      { id: "ramen", name: "Ramen Caliente", type: "peluche", rarity: "common" },
+      { id: "mochi", name: "Mochi Tricolor", type: "peluche", rarity: "common" },
+      { id: "bubbletea", name: "Bubble Tea", type: "peluche", rarity: "common" },
+      { id: "croissant", name: "Croissant", type: "peluche", rarity: "common" },
+      { id: "sakura", name: "Flor de Sakura", type: "peluche", rarity: "common" },
+      { id: "tulipan", name: "Tulipán Rosa", type: "peluche", rarity: "common" },
+      { id: "girasol", name: "Girasol", type: "peluche", rarity: "common" },
+      { id: "honguito", name: "Honguito Rojo", type: "peluche", rarity: "common" },
+
+      // Peluches Raros
+      { id: "sanrio_mymelody", name: "My Melody", type: "peluche", rarity: "rare" },
+      { id: "sanrio_kuromi", name: "Kuromi", type: "peluche", rarity: "rare" },
+      { id: "sanrio_cinnamoroll", name: "Cinnamoroll", type: "peluche", rarity: "rare" },
+      { id: "sanrio_pompompurin", name: "Pompompurin", type: "peluche", rarity: "rare" },
+      { id: "sanrio_chococat", name: "Chococat", type: "peluche", rarity: "rare" },
+      { id: "sanrio_gudetama", name: "Gudetama", type: "peluche", rarity: "rare" },
+      { id: "panda_4", name: "Panda Rojo", type: "peluche", rarity: "rare" },
+      { id: "panda_5", name: "Panda Dormilón", type: "peluche", rarity: "rare" },
+      { id: "nutria_4", name: "Nutria Abrazada", type: "peluche", rarity: "rare" },
+      { id: "nutria_5", name: "Nutria con Piedrita", type: "peluche", rarity: "rare" },
+      { id: "v6_boba_cat", name: "Gato Boba", type: "peluche", rarity: "rare" },
+      { id: "v6_star_bear", name: "Osito Estelar", type: "peluche", rarity: "rare" },
+      { id: "rifa_milagro", name: "Rifa de Milagro", type: "peluche", rarity: "rare" },
+      { id: "cargador_10", name: "Cargador al 10%", type: "peluche", rarity: "rare" },
+      { id: "noche_juegos", name: "Noche de Juegos", type: "peluche", rarity: "rare" },
+      { id: "ash_sonrisa", name: "Ash con Sonrisa", type: "peluche", rarity: "rare" },
+      { id: "musica_fondo", name: "Música de Fondo", type: "peluche", rarity: "rare" },
+      { id: "estrella_polar", name: "Estrella Polar", type: "peluche", rarity: "rare" },
+      { id: "arcoiris", name: "Arcoíris Pastel", type: "peluche", rarity: "rare" },
+
+      // Peluches Épicos
+      { id: "sanrio_twinstars", name: "Little Twin Stars", type: "peluche", rarity: "epic" },
+      { id: "panda_6", name: "Panda Ninja", type: "peluche", rarity: "epic" },
+      { id: "nutria_6", name: "Nutria Capitana", type: "peluche", rarity: "epic" },
+      { id: "v6_crystal_fox", name: "Zorro Cristalino", type: "peluche", rarity: "epic" },
+      { id: "v6_nebula_bunny", name: "Conejito Nebulosa", type: "peluche", rarity: "epic" },
+      { id: "dragon_pastel", name: "Dragón Pastel", type: "peluche", rarity: "epic" },
+      { id: "unicornio", name: "Unicornio Mágico", type: "peluche", rarity: "epic" },
+
+      // Cupones Raros & Épicos
+      { id: "mystery_gold", name: "Cita", type: "cupón", rarity: "rare" },
+      { id: "mystery_star", name: "Abrazo pendiente", type: "cupón", rarity: "rare" },
+      { id: "mystery_pink", name: "Cualquier petición", type: "cupón", rarity: "rare" },
+      { id: "mystery_lavender", name: "Dormidita pendiente", type: "cupón", rarity: "rare" },
+      { id: "mystery_sky", name: "Día de mimos", type: "cupón", rarity: "rare" },
+      { id: "c_chat", name: "Charla libre", type: "cupón", rarity: "rare" },
+      { id: "c_gift", name: "Detallito sin motivo", type: "cupón", rarity: "rare" },
+      { id: "c_song", name: "Recomendación de canción", type: "cupón", rarity: "rare" },
+      { id: "c_question", name: "Pregunta libre", type: "cupón", rarity: "rare" },
+      { id: "c_vent", name: "Vale por desahogo", type: "cupón", rarity: "rare" },
+      { id: "c_story", name: "Chisme o historia", type: "cupón", rarity: "rare" },
+      { id: "c_no_argue", name: "Cero discusiones", type: "cupón", rarity: "rare" },
+      { id: "mystery_wine", name: "Coito pendiente", type: "cupón", rarity: "epic" },
+      { id: "c_compliments", name: "Cumplidos sin filtro", type: "cupón", rarity: "epic" },
+      { id: "sp_cherry", name: "Cereza Picante", type: "cupón", rarity: "epic" },
+      { id: "sp_silk", name: "Seda Roja", type: "cupón", rarity: "epic" },
+      { id: "ep_verdad", name: "Verdad Sin Filtro (Suave)", type: "cupón", rarity: "epic" },
+      { id: "ep_reto", name: "Reto Atrevido", type: "cupón", rarity: "epic" },
+      { id: "ep_midnight_call", name: "Llamada de madrugada", type: "cupón", rarity: "epic" },
+
+      // Especiales con Audio
+      { id: "kitty_special", name: "Hello Kitty Especial", type: "peluche", rarity: "special" },
+      { id: "strawberry_sp", name: "Fresa Especial", type: "peluche", rarity: "special" },
+      { id: "sp_crystal", name: "Corazón de Cristal", type: "peluche", rarity: "special" },
+      { id: "aud_clima", name: "Clima Bipolar", type: "peluche", rarity: "special" },
+      { id: "aud_malos", name: "Malos del Frío", type: "peluche", rarity: "special" },
+      { id: "aud_mia", name: "Mía la Amasadora", type: "peluche", rarity: "special" },
+      { id: "aud_sana", name: "Sana Sana", type: "peluche", rarity: "special" },
+      { id: "aud_buenos", name: "Buenos Días", type: "peluche", rarity: "special" },
+
+      // Legendarios & Taller
+      { id: "leg_celestial_cat", name: "Gato Galáctico", type: "peluche", rarity: "legendary" },
+      { id: "leg_golden_capy", name: "Capibara Dorado", type: "peluche", rarity: "legendary" },
+      { id: "leg_aurora_panda", name: "Panda Aurora", type: "peluche", rarity: "legendary" },
+      { id: "craft_panda_emp", name: "Panda Emperador (Taller)", type: "peluche", rarity: "legendary" },
+      { id: "craft_nutria_cel", name: "Nutria Celestial (Taller)", type: "peluche", rarity: "legendary" },
+      { id: "craft_kitty_real", name: "Kitty Real (Taller)", type: "peluche", rarity: "legendary" },
+      { id: "craft_fenix_solar", name: "Fénix Solar (Taller)", type: "peluche", rarity: "legendary" },
+      { id: "craft_dragon_lunar", name: "Dragón Lunar (Taller)", type: "peluche", rarity: "legendary" },
+      { id: "craft_zorro_hielo", name: "Zorro de Hielo (Taller)", type: "peluche", rarity: "legendary" },
+
+      // Exclusivos
+      { id: "ex_mia_corona", name: "Mía Corona", type: "peluche", rarity: "exclusive" },
+      { id: "ex_casa", name: "Casa Perfecta", type: "peluche", rarity: "exclusive" },
+      { id: "ex_sudoku_genius", name: "Genio del Sudoku", type: "peluche", rarity: "exclusive" },
+      { id: "ex_level_100", name: "Corona Suprema", type: "peluche", rarity: "exclusive" },
+
+      // Navidad
+      { id: "xmas_n1", name: "Muñeco de Nieve", type: "navidad", rarity: "christmas" },
+      { id: "xmas_n2", name: "Galleta Jengibre", type: "navidad", rarity: "christmas" },
+      { id: "xmas_n3", name: "Media Navideña", type: "navidad", rarity: "christmas" },
+      { id: "xmas_n4", name: "Cascabel Dorado", type: "navidad", rarity: "christmas" },
+      { id: "xmas_n5", name: "Regalo Sorpresa", type: "navidad", rarity: "christmas" },
+      { id: "xmas_n6", name: "Bastón de Dulce", type: "navidad", rarity: "christmas" },
+      { id: "xmas_n7", name: "Velita de Paz", type: "navidad", rarity: "christmas" },
+      { id: "xmas_n8", name: "Pinito Decorado", type: "navidad", rarity: "christmas" },
+      { id: "xmas_n9", name: "Renito Nariz Roja", type: "navidad", rarity: "christmas" },
+      { id: "xmas_n10", name: "Pingüino con Bufanda", type: "navidad", rarity: "christmas" },
+      { id: "xmas_s1", name: "Reno Estelar", type: "navidad", rarity: "christmas" },
+      { id: "xmas_s2", name: "Gato Santa", type: "navidad", rarity: "christmas" },
+      { id: "xmas_s3", name: "Ángel de Nieve", type: "navidad", rarity: "christmas" },
+
+      // Año Nuevo 2027 & Cozy
+      { id: "ny_2027", name: "2027 Brillante", type: "año nuevo", rarity: "newyear" },
+      { id: "ny_firework", name: "Fuego Artificial Pastel", type: "año nuevo", rarity: "newyear" },
+      { id: "ny_toast", name: "Copa de Brindis", type: "año nuevo", rarity: "newyear" },
+      { id: "ny_hat", name: "Gorrito de Fiesta", type: "año nuevo", rarity: "newyear" },
+      { id: "ny_confetti", name: "Confeti Dorado", type: "año nuevo", rarity: "newyear" },
+      { id: "ny_clock", name: "Reloj de Medianoche", type: "año nuevo", rarity: "newyear" },
+      { id: "ny_kitty_gala", name: "Hello Kitty Gala 2027", type: "año nuevo", rarity: "newyear" },
+      { id: "cozy_pijama", name: "Pijama de Nochevieja", type: "año nuevo", rarity: "newyear" },
+      { id: "cozy_scarf", name: "Bufanda Dorada", type: "año nuevo", rarity: "newyear" },
+      { id: "cozy_choco", name: "Chocolate Caliente 2027", type: "año nuevo", rarity: "newyear" },
+      { id: "cozy_bear", name: "Osito con Frazada", type: "año nuevo", rarity: "newyear" },
+      { id: "cozy_candle", name: "Vela de Deseos", type: "año nuevo", rarity: "newyear" },
+      { id: "cozy_blanket", name: "Manta de Medianoche", type: "año nuevo", rarity: "newyear" },
+      { id: "cozy_cat", name: "Gato Dormido en 2027", type: "año nuevo", rarity: "newyear" },
+
+      // Fusiones
+      { id: "fus_kitty_crystal", name: "Kitty de Cristal", type: "fusión", rarity: "legendary" },
+      { id: "fus_kitty_galaxy", name: "Kitty Galáctica", type: "fusión", rarity: "legendary" },
+      { id: "fus_kitty_ny", name: "Kitty Año Nuevo", type: "fusión", rarity: "legendary" },
+      { id: "fus_fer_heart", name: "Corazón Fer & Cris", type: "fusión", rarity: "exclusive" },
+      { id: "fus_panda_gold", name: "Panda Dorado", type: "fusión", rarity: "legendary" },
+      { id: "fus_nutria_star", name: "Nutria Estelar", type: "fusión", rarity: "legendary" },
+      { id: "fus_dragon_solar", name: "Dragón Solar", type: "fusión", rarity: "legendary" },
+      { id: "fus_fox_moon", name: "Zorro Lunar", type: "fusión", rarity: "legendary" },
+      { id: "fus_kitty_bunny", name: "Kitty Conejita", type: "fusión", rarity: "legendary" },
+      { id: "fus_bear_panda", name: "Oso Panda", type: "fusión", rarity: "legendary" },
+      { id: "fus_cat_star", name: "Gatito Estrella", type: "fusión", rarity: "legendary" },
+      { id: "fus_frog_king", name: "Rana Real", type: "fusión", rarity: "legendary" },
+      { id: "fus_duck_love", name: "Pato Amoroso", type: "fusión", rarity: "legendary" },
+      { id: "fus_bunny_moon", name: "Conejo Lunar", type: "fusión", rarity: "legendary" },
+      { id: "fus_bear_sun", name: "Oso Solar", type: "fusión", rarity: "legendary" },
+      { id: "fus_cat_cloud", name: "Gato Nube", type: "fusión", rarity: "legendary" },
+      { id: "fus_puppy_bow", name: "Perrito Coqueto", type: "fusión", rarity: "legendary" },
+      { id: "fus_hamster_gold", name: "Hámster Dorado", type: "fusión", rarity: "legendary" },
+      { id: "fus_owl_cosmic", name: "Búho Cósmico", type: "fusión", rarity: "legendary" },
+      { id: "fus_peng_ice", name: "Pingüino Polar", type: "fusión", rarity: "legendary" },
+      { id: "fus_fox_fire", name: "Zorro de Fuego", type: "fusión", rarity: "legendary" },
+      { id: "fus_uni_prism", name: "Unicornio Prisma", type: "fusión", rarity: "legendary" },
+      { id: "fus_whale_pearl", name: "Ballena Perla", type: "fusión", rarity: "legendary" }
+    ];
+
+    const PLAYER_ID = "fer";
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+    const cmdRef = ref(db, `gacha/${PLAYER_ID}/commands`);
+    const adminMsgsRef = ref(db, `gacha/${PLAYER_ID}/adminMessages`);
+
+    let latestState = null;
+    let latestCatalog = [];
+    let latestAdminMsgs = [];
+    let isEditingStats = false;
+
+    const escapeHtml = (str = "") =>
+      String(str)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;");
+
+    const getChileDateOffset = (daysOffset = 0) => {
+      const now = new Date();
+      now.setDate(now.getDate() + daysOffset);
+      return new Intl.DateTimeFormat("en-CA", {
+        timeZone: "America/Santiago",
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit"
+      }).format(now);
+    };
+
+    const sendCmd = (payload, msgEl, okText) => {
+      push(cmdRef, { ...payload, ts: Date.now() }).then(() => {
+        if (msgEl) msgEl.textContent = okText;
+      });
+    };
+
+    const fillStatsInputs = (s) => {
+      if (!s) return;
+      document.getElementById("s-name").value = s.profileName || "Fer";
+      document.getElementById("s-xp").value = s.xp ?? 0;
+      document.getElementById("s-coins").value = s.coins ?? 0;
+      document.getElementById("s-dust").value = s.dust ?? 0;
+      document.getElementById("s-xmas").value = s.xmasCoins ?? 0;
+      document.getElementById("s-ny").value = s.nyCoins ?? 0;
+      document.getElementById("s-spins").value = s.spins ?? 0;
+      document.getElementById("s-pity").value = s.pity ?? 0;
+      const lvl = Math.min(100, Math.floor((s.xp || 0) / 100) + 1);
+      document.getElementById("meta-level").textContent = `Nivel calculado: ${lvl}`;
+      document.getElementById("meta-inv").textContent =
+        `Colección: ${Object.keys(s.owned || {}).length} ítems · Shinies: ${(s.shinies || []).length}`;
+    };
+
+    ["s-name", "s-xp", "s-coins", "s-dust", "s-xmas", "s-ny", "s-spins", "s-pity"].forEach((id) => {
+      const el = document.getElementById(id);
+      el.addEventListener("focus", () => { isEditingStats = true; });
+      el.addEventListener("blur", () => { setTimeout(() => { isEditingStats = false; }, 300); });
+    });
+
+    const iconByType = (t) =>
+      t === "cupón" ? "🎟️" : t === "fusión" ? "🔮" : t === "navidad" ? "🎄" : t === "año nuevo" ? "🎆" : t === "inventario" ? "🎒" : "🧸";
+
+    const renderCatalogUI = (catalog, ownedObj = {}) => {
+      const map = new Map();
+      EMBEDDED_CATALOG.forEach((item) => map.set(item.id, item));
+      (Array.isArray(catalog) ? catalog : Object.values(catalog || {})).forEach((item) => {
+        if (item && item.id) {
+          const prev = map.get(item.id) || {};
+          map.set(item.id, { ...prev, ...item, name: item.name || prev.name || item.id });
+        }
+      });
+      Object.keys(ownedObj || {}).forEach((id) => {
+        if (!map.has(id)) map.set(id, { id, name: id, type: "inventario" });
+      });
+
+      const allList = Array.from(map.values()).sort((a, b) => String(a.id).localeCompare(String(b.id)));
+      const typeFilter = document.getElementById("p-type-filter").value;
+      const filtered = typeFilter === "all"
+        ? allList
+        : allList.filter((it) => (it.type || "peluche") === typeFilter);
+
+      const dl = document.getElementById("catalog-ids");
+      const sel = document.getElementById("p-quick-select");
+
+      dl.innerHTML = allList.map((it) => {
+        const icon = iconByType(it.type);
+        return `<option value="${escapeHtml(it.id)}">${icon} ${escapeHtml(it.name || it.id)} (${escapeHtml(it.id)})</option>`;
+      }).join("");
+
+      const prevVal = sel.value;
+      sel.innerHTML = `<option value="">— Selector rápido (${filtered.length} / ${allList.length} IDs) —</option>` +
+        filtered.map((it) => {
+          const icon = iconByType(it.type);
+          return `<option value="${escapeHtml(it.id)}">${icon} ${escapeHtml(it.name || it.id)} [${escapeHtml(it.id)}]</option>`;
+        }).join("");
+      if (prevVal && filtered.some((x) => x.id === prevVal)) sel.value = prevVal;
+
+      document.getElementById("catalog-status").textContent =
+        `Catálogo listo: ${allList.length} IDs (${EMBEDDED_CATALOG.length} base + Firebase/inventario).`;
+    };
+
+    document.getElementById("p-type-filter").onchange = () => renderCatalogUI(latestCatalog, latestState?.owned || {});
+    document.getElementById("p-quick-select").onchange = (e) => {
+      if (e.target.value) document.getElementById("p-id").value = e.target.value;
+    };
+
+    const renderNotes = () => {
+      const filter = document.getElementById("filter-notes").value;
+      const entries = [];
+      const s = latestState || {};
+
+      (s.ferNotesLog || []).forEach((n, i) => {
+        if (n && n.from === "admin") {
+          entries.push({ who: "admin", ts: n.ts || i, badge: "👑 Tú (Admin)", meta: `Buzón · ${n.date || ""}`, text: n.text || "" });
+        } else {
+          entries.push({ who: "fer", ts: n?.ts || i, badge: "💌 Fer", meta: `Buzón · ${n?.date || ""}`, text: n?.text || "" });
+        }
+      });
+
+      latestAdminMsgs.forEach((m) => {
+        entries.push({ who: "admin", ts: m.ts || 0, badge: "👑 Tú (Admin)", meta: `Enviado desde Panel · ${m.fecha || ""}`, text: m.text || "" });
+      });
+
+      (s.wishes || []).forEach((w, i) => {
+        entries.push({ who: "fer", ts: i, badge: "🏮 Fer", meta: "Deseo 2027", text: w });
+      });
+
+      (s.muralPins || []).forEach((m, i) => {
+        entries.push({ who: "fer", ts: i, badge: "📌 Fer", meta: "Mural", text: `${m?.icon || "📌"} ${m?.label || ""}` });
+      });
+
+      const filtered = entries
+        .filter((e) => filter === "all" || e.who === filter)
+        .sort((a, b) => (b.ts || 0) - (a.ts || 0));
+
+      document.getElementById("notes-box").innerHTML = filtered.length
+        ? filtered.map((e) => `
+            <div class="log-item ${e.who === "admin" ? "from-admin" : "from-fer"}">
+              <small><span class="badge ${e.who === "admin" ? "badge-admin" : "badge-fer"}">${e.badge}</span>${escapeHtml(e.meta)}</small>
+              ${escapeHtml(e.text)}
+            </div>
+          `).join("")
+        : "No hay mensajes para este filtro.";
+    };
+
+    document.getElementById("filter-notes").onchange = renderNotes;
+    renderCatalogUI([], {});
+
+    onValue(ref(db, `gacha/${PLAYER_ID}/state`), (snap) => {
+      const s = snap.val();
+      if (!s) return;
+      latestState = s;
+      document.getElementById("conn-status").textContent =
+        `✅ Conectado · Última sincronización: ${s._fechaChile || "ahora"}`;
+      if (!isEditingStats) fillStatsInputs(s);
+      renderCatalogUI(latestCatalog, s.owned || {});
+      renderNotes();
+    });
+
+    onValue(ref(db, `gacha/${PLAYER_ID}/catalog`), (snap) => {
+      latestCatalog = snap.val() || [];
+      renderCatalogUI(latestCatalog, latestState?.owned || {});
+    });
+
+    onValue(adminMsgsRef, (snap) => {
+      latestAdminMsgs = Object.values(snap.val() || {});
+      renderNotes();
+    });
+
+    onValue(ref(db, `gacha/${PLAYER_ID}/logs`), (snap) => {
+      const val = snap.val() || {};
+      const items = Object.values(val).sort((a, b) => (b.ts || 0) - (a.ts || 0)).slice(0, 80);
+      document.getElementById("logs-box").innerHTML = items.map((it) =>
+        `<div class="log-item"><small>${escapeHtml(it.fecha || "")} · ${escapeHtml(it.type || "")}</small>${escapeHtml(it.message || "")}</div>`
+      ).join("") || "Sin registros todavía.";
+    });
+
+    document.getElementById("btn-sync-stats").onclick = () => {
+      if (latestState) {
+        fillStatsInputs(latestState);
+        document.getElementById("msg-stats").textContent = "↩️ Valores sincronizados con Firebase.";
+      }
+    };
+
+    document.getElementById("btn-save-stats").onclick = () => {
+      const payload = {
+        profileName: document.getElementById("s-name").value.trim() || "Fer",
+        xp: Math.max(0, Number(document.getElementById("s-xp").value || 0)),
+        coins: Number(document.getElementById("s-coins").value || 0),
+        dust: Number(document.getElementById("s-dust").value || 0),
+        xmasCoins: Number(document.getElementById("s-xmas").value || 0),
+        nyCoins: Number(document.getElementById("s-ny").value || 0),
+        spins: Math.max(0, Number(document.getElementById("s-spins").value || 0)),
+        pity: Math.max(0, Number(document.getElementById("s-pity").value || 0))
+      };
+      set(ref(db, `gacha/${PLAYER_ID}/state/profileName`), payload.profileName).catch(() => {});
+      sendCmd({ action: "set_stats", ...payload }, document.getElementById("msg-stats"), "✅ Estado en vivo actualizado.");
+    };
+
+    document.getElementById("btn-send-currency").onclick = () => {
+      sendCmd({
+        action: "add_currency",
+        coins: Number(document.getElementById("c-coins").value || 0),
+        dust: Number(document.getElementById("c-dust").value || 0),
+        xmasCoins: Number(document.getElementById("c-xmas").value || 0),
+        nyCoins: Number(document.getElementById("c-ny").value || 0)
+      }, document.getElementById("msg-currency"), "✅ Monedas enviadas.");
+    };
+
+    document.getElementById("btn-give-prize").onclick = () => {
+      const id = document.getElementById("p-id").value.trim();
+      if (!id) return;
+      sendCmd({
+        action: "give_prize",
+        prizeId: id,
+        qty: Number(document.getElementById("p-qty").value || 1),
+        shiny: document.getElementById("p-shiny").checked
+      }, document.getElementById("msg-prize"), `✅ Enviado: ${id}`);
+    };
+
+    document.getElementById("btn-rem-prize").onclick = () => {
+      const id = document.getElementById("p-id").value.trim();
+      if (!id) return;
+      sendCmd({ action: "remove_prize", prizeId: id }, document.getElementById("msg-prize"), `🗑️ Quitando: ${id}`);
+    };
+
+    document.getElementById("btn-give-emblem").onclick = () => {
+      const emb = document.getElementById("e-name").value.trim();
+      if (!emb) return;
+      sendCmd({ action: "give_emblem", emblem: emb, equip: false }, document.getElementById("msg-extra"), `✅ Emblema enviado: ${emb}`);
+    };
+
+    document.getElementById("btn-send-msg").onclick = () => {
+      const text = document.getElementById("m-text").value.trim();
+      if (!text) return;
+      const now = Date.now();
+      const fecha = new Date(now).toLocaleString("es-CL", { timeZone: "America/Santiago" });
+      push(adminMsgsRef, { text, from: "admin", ts: now, fecha }).catch(() => {});
+      sendCmd({ action: "send_message", text, from: "admin" }, document.getElementById("msg-extra"), "✅ Mensaje enviado.");
+      document.getElementById("m-text").value = "";
+    };
+
+    document.querySelectorAll("[data-reset]").forEach((btn) => {
+      btn.onclick = () => {
+        const target = btn.dataset.reset;
+        sendCmd(
+          {
+            action: "reset_timers",
+            target,
+            mode: "advance_1d",
+            chileYesterday: getChileDateOffset(-1),
+            shiftMs: 24 * 60 * 60 * 1000
+          },
+          document.getElementById("msg-reset"),
+          `✅ Tiempo avanzado (+1 día Chile): ${target}`
+        );
+      };
+    });
+
+    document.getElementById("btn-xmas-on").onclick = () =>
+      sendCmd({ action: "unlock_xmas", value: true }, document.getElementById("msg-reset"), "✅ Navidad activada.");
+    document.getElementById("btn-xmas-off").onclick = () =>
+      sendCmd({ action: "unlock_xmas", value: false }, document.getElementById("msg-reset"), "✅ Navidad oculta.");
+  </script>
+</body>
+</html>
